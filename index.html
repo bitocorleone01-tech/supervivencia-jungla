@@ -51,7 +51,7 @@
 <div id="hud">
   <div id="cross"></div>
   <div id="badge">
-    <div id="fase"><b>FASE 2</b> — Recolección: piedras y ramas</div>
+    <div id="fase"><b>TERRENO GREEN HELL</b> — Valle selvático rodeado de montañas</div>
     <div id="pos">x 0.0 · z 0.0 · y 0.0</div>
     <div id="fps">FPS: --</div>
   </div>
@@ -74,7 +74,7 @@
 <div id="ov">
   <div class="panel">
     <h1>🌴 SELVA 3D</h1>
-    <div class="sub">FASE 2 — Recolección: piedras y ramas por el suelo + mochila</div>
+    <div class="sub">Terreno estilo Green Hell — valle selvático cerrado por montañas</div>
     <div class="ctrls">
       <div><b>Ratón</b> — mirar alrededor</div>
       <div><b>WASD</b> — caminar</div>
@@ -86,7 +86,7 @@
       <div><b>Móvil</b> — joystick + deslizar + toque rápido</div>
     </div>
     <button id="bPlay">▶ JUGAR</button>
-    <div class="nota">Fase 2: piedras y ramas tiradas por el mapa. La piedra grande se carga en la mano derecha (no cabe en la mochila); la piedra pequeña y las ramas se guardan en la mochila 🎒.</div>
+    <div class="nota">El mapa ahora es un valle selvático (240×240 m) cerrado por montañas, con lomas suaves y neblina. Podés subir las laderas bajas para mirar el valle — las paredes muy empinadas no se escalan. La piedra grande se carga en la mano derecha; la pequeña y las ramas van a la mochila 🎒.</div>
   </div>
 </div>
 <script type="importmap">
@@ -106,12 +106,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
    Manos: modelo GLB "Glove" by Quaternius (CC0) + fallback primitivo
    Próximas fases: objetos → herramientas → recursos → crafting…
    ============================================================ */
-var EYE=1.7, GRAV=-22, JUMP=8.2, WALK=4.6, RUN=7.6, BOUND=190, LIMITE_MAPA=400;
+var EYE=1.7, GRAV=-22, JUMP=8.2, WALK=4.6, RUN=7.6, BOUND=112, LIMITE_MAPA=240;
 
 /* ---------- escena base ---------- */
 var scene=new THREE.Scene();
-scene.background=new THREE.Color(0x87b5e0);
-scene.fog=new THREE.Fog(0x87b5e0,60,240);
+scene.background=new THREE.Color(0xa5c3b3);
+scene.fog=new THREE.Fog(0xa5c3b3,50,220);   // neblina selvática: las montañas se funden con el cielo
 var camera=new THREE.PerspectiveCamera(72,window.innerWidth/window.innerHeight,0.1,500);
 camera.rotation.order='YXZ';
 var renderer=new THREE.WebGLRenderer({antialias:true});
@@ -125,32 +125,94 @@ var sol=new THREE.DirectionalLight(0xfff2d0,1.15);
 sol.position.set(60,100,30);
 scene.add(sol);
 
-/* ---------- suelo vacío con textura de hierba generada ---------- */
-function texturaHierba(){
- var c=document.createElement('canvas');c.width=256;c.height=256;
- var g=c.getContext('2d');
- g.fillStyle='#4a7a3a';g.fillRect(0,0,256,256);
- var tonos=['#3a6a2e','#558a40','#2f5a26','#517f3c','#437233'];
- for(var i=0;i<1400;i++){
-  g.strokeStyle=tonos[i%tonos.length];
-  g.lineWidth=1;
-  var x=Math.random()*256,y=Math.random()*256;
-  g.beginPath();g.moveTo(x,y);
-  g.lineTo(x+(Math.random()*4-2),y-Math.random()*5);
-  g.stroke();
- }
- var t=new THREE.CanvasTexture(c);
- t.wrapS=t.wrapT=THREE.RepeatWrapping;
- t.repeat.set(48,48);
- t.colorSpace=THREE.SRGBColorSpace;
- t.anisotropy=renderer.capabilities.getMaxAnisotropy();
- return t;
+/* ---------- TERRENO (FASE 3): estilo Green Hell ----------
+/* ---------- TERRENO (FASE 3): estilo Green Hell ----------
+   Valle selvático central jugable rodeado de montañas que cierran el mapa.
+   Alturas por ruido fractal determinista (semilla fija → mismo mapa siempre),
+   lomas suaves dentro del valle y escarpes que impiden salir del perímetro. */
+function mulberry32(a){
+ return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 }
-var suelo=new THREE.Mesh(
- new THREE.PlaneGeometry(LIMITE_MAPA,LIMITE_MAPA),
- new THREE.MeshLambertMaterial({map:texturaHierba()})
-);
-suelo.rotation.x=-Math.PI/2;
+function crearRuido(semilla){                // ruido de valor 2D + FBM (0..1)
+ var aleat=mulberry32(semilla),TAM=256;
+ var vals=new Float32Array(TAM*TAM);
+ for(var i=0;i<vals.length;i++)vals[i]=aleat();
+ function ruido(x,y){
+  var xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;
+  var a=vals[(yi&(TAM-1))*TAM+(xi&(TAM-1))],b=vals[(yi&(TAM-1))*TAM+((xi+1)&(TAM-1))];
+  var c=vals[((yi+1)&(TAM-1))*TAM+(xi&(TAM-1))],d=vals[((yi+1)&(TAM-1))*TAM+((xi+1)&(TAM-1))];
+  var u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;
+ }
+ return function(x,y,oct){
+  var s=0,amp=0.5,f=1,n=0;
+  for(var o=0;o<oct;o++){s+=ruido(x*f,y*f)*amp;n+=amp;amp*=0.5;f*=2;}
+  return s/n;
+ };
+}
+var LOMAS=[                                  // colinas suaves del valle
+ {x:32,z:-18,r:20,h:7},{x:-38,z:26,r:17,h:6},{x:-26,z:-48,r:15,h:8},{x:55,z:38,r:18,h:9}
+];
+var ALTURA_VALLE=1.5, ALTURA_MONTE=48, INICIO_MONTE=0.55;
+var ruidoT=crearRuido(1979);
+function alturaBase(x,z){
+ var nx=x/(LIMITE_MAPA/2),nz=z/(LIMITE_MAPA/2);            // -1..1
+ var ond=(ruidoT(nx*1.3+9,nz*1.3+5,4)-0.5)*2;              // valle ondulado ±1
+ var d=Math.max(Math.abs(nx),Math.abs(nz));                // distancia al borde
+ var t=Math.min(1,Math.max(0,(d-INICIO_MONTE)/(0.88-INICIO_MONTE)));
+ var m=t*t*(3-2*t);                                        // cuerpo de la montaña
+ var cresta=1-Math.abs(2*ruidoT(nx*3.2+40,nz*3.2+17,3)-1); // crestas irregulares
+ var esc=Math.min(1,Math.max(0,(d-0.93)/0.07));            // escarpe final
+ var h=ALTURA_VALLE*ond*(1-m);
+ h+=m*ALTURA_MONTE*(0.55+0.45*cresta)+m*5;
+ h+=esc*esc*(3-2*esc)*70;                                  // cierra el mapa con un muro
+ for(var i=0;i<LOMAS.length;i++){
+  var L=LOMAS[i],dx=x-L.x,dz=z-L.z;
+  var dd=1-Math.min(1,Math.sqrt(dx*dx+dz*dz)/L.r);
+  h+=L.h*(dd*dd*(3-2*dd));
+ }
+ return h;
+}
+var SEG_TERRENO=120;                          // malla de 2 m por celda
+var mapaAlt=new Float32Array((SEG_TERRENO+1)*(SEG_TERRENO+1));
+(function(){
+ for(var iz=0;iz<=SEG_TERRENO;iz++)for(var ix=0;ix<=SEG_TERRENO;ix++){
+  mapaAlt[iz*(SEG_TERRENO+1)+ix]=alturaBase(-LIMITE_MAPA/2+ix*LIMITE_MAPA/SEG_TERRENO,-LIMITE_MAPA/2+iz*LIMITE_MAPA/SEG_TERRENO);
+ }
+})();
+function alturaTerreno(x,z){                  // altura muestreada del terreno (bilineal)
+ var paso=LIMITE_MAPA/SEG_TERRENO;
+ var fx=Math.min(SEG_TERRENO-0.001,Math.max(0,(x+LIMITE_MAPA/2)/paso));
+ var fz=Math.min(SEG_TERRENO-0.001,Math.max(0,(z+LIMITE_MAPA/2)/paso));
+ var ix=Math.floor(fx),iz=Math.floor(fz),dx=fx-ix,dz=fz-iz,F=SEG_TERRENO+1;
+ var h00=mapaAlt[iz*F+ix],h10=mapaAlt[iz*F+ix+1],h01=mapaAlt[(iz+1)*F+ix],h11=mapaAlt[(iz+1)*F+ix+1];
+ return h00+(h10-h00)*dx+(h01-h00)*dz+(h00-h10-h01+h11)*dx*dz;
+}
+var geoTerreno=new THREE.PlaneGeometry(LIMITE_MAPA,LIMITE_MAPA,SEG_TERRENO,SEG_TERRENO);
+geoTerreno.rotateX(-Math.PI/2);
+var pT=geoTerreno.attributes.position;
+for(var i=0;i<pT.count;i++){pT.setY(i,alturaTerreno(pT.getX(i),pT.getZ(i)));}
+geoTerreno.computeVertexNormals();
+/* color por vértice: hierba de jungla en el valle, tierra y roca en las laderas */
+var nT=geoTerreno.attributes.normal;
+var cHierbaA=new THREE.Color(0x5d8a40),cHierbaB=new THREE.Color(0x3f6e2d),cHierbaC=new THREE.Color(0x74934a);
+var cTierra=new THREE.Color(0x7d6b4b),cRoca=new THREE.Color(0x8a7f72),cRocaAlta=new THREE.Color(0x9c938c);
+var colT=new Float32Array(pT.count*3),cBase=new THREE.Color();
+for(var j=0;j<pT.count;j++){
+ var h=pT.getY(j),incl=nT.getY(j);
+ var parche=ruidoT(pT.getX(j)*0.12+3,pT.getZ(j)*0.12+8,2);   // manchas de vegetación
+ cBase.copy(cHierbaA).lerp(cHierbaB,Math.min(1,Math.max(0,(parche-0.25)/0.5)));
+ if(parche>0.7)cBase.lerp(cHierbaC,(parche-0.7)/0.3*0.6);   // prados claros
+ var roca=0;
+ if(incl<0.84)roca=Math.min(1,(0.84-incl)/0.2);             // pendiente → roca
+ if(roca>0.45)cBase.lerp(cTierra,Math.min(1,(roca-0.45)*1.6)); // banda de tierra
+ if(h>16)roca=Math.max(roca,Math.min(1,(h-16)/18));         // altura → roca alta
+ cBase.lerp(roca>0.55?cRocaAlta:cRoca,Math.min(1,roca));
+ var brillo=0.92+(parche-0.5)*0.2;
+ colT[j*3]=cBase.r*brillo;colT[j*3+1]=cBase.g*brillo;colT[j*3+2]=cBase.b*brillo;
+}
+geoTerreno.setAttribute('color',new THREE.BufferAttribute(colT,3));
+var suelo=new THREE.Mesh(geoTerreno,new THREE.MeshLambertMaterial({vertexColors:true}));
 scene.add(suelo);
 
 /* ---------- manos en primera persona (FASE 1) ---------- */
@@ -237,14 +299,15 @@ new GLTFLoader().load('models/arbol_pequeno.glb',function(gltf){
   {x:-11,z:-16,v:1.00,ry:0.4},
   {x:14,z:-12,v:1.15,ry:2.2},
   {x:-18,z:6,v:0.90,ry:4.3},
-  {x:10,z:13,v:1.05,ry:1.3}
+  {x:10,z:13,v:1.05,ry:1.3},
+  {x:-40,z:8,v:1.00,ry:2.9},{x:38,z:5,v:1.10,ry:5.1},{x:20,z:-42,v:0.95,ry:0.8},
+  {x:-15,z:48,v:1.05,ry:3.6},{x:55,z:28,v:1.00,ry:1.7},{x:-58,z:-10,v:1.10,ry:4.8}
  ];
  datos.forEach(function(d){
   var inst=proto.clone();
   inst.scale.setScalar(esc*d.v);
   inst.rotation.y=d.ry;
-  var b=new THREE.Box3().setFromObject(inst);   // centrar base en el suelo
-  inst.position.set(d.x-(b.min.x+b.max.x)/2,-b.min.y,d.z-(b.min.z+b.max.z)/2);
+  anclarSuelo(inst,d.x,d.z);                    // base apoyada sobre el relieve
   scene.add(inst);
   arboles.push({x:d.x,z:d.z,r:0.55});           // radio de colisión del tronco
  });
@@ -282,12 +345,18 @@ new GLTFLoader().load('models/grupo_pinos.glb',function(gltf){
    if((o.material.name||'').indexOf('Leaves')>=0){o.material.color.setHex(0x8db964);} // dorado → verde jungla
   }
  });
- var datos=[ // {p:índice de variante — se omite PineTree_4, que viene caído}
+ var datos=[ // {p:índice de variante — se omite la variante caída (p:1)}
   {p:0,x:-7, z:-22,v:1.00,ry:0.7},{p:2,x:8,  z:-20,v:0.90,ry:2.6},
   {p:3,x:-16,z:-8, v:1.10,ry:4.0},{p:4,x:18, z:-6, v:0.95,ry:1.6},
   {p:0,x:-24,z:18, v:1.05,ry:3.1},{p:2,x:22, z:20, v:1.00,ry:5.2},
   {p:3,x:-2, z:26, v:1.10,ry:0.2},{p:4,x:14, z:32, v:0.90,ry:3.8},
-  {p:0,x:-30,z:-24,v:1.20,ry:1.9},{p:2,x:28, z:-28,v:1.00,ry:4.7}
+  {p:0,x:-30,z:-24,v:1.20,ry:1.9},{p:2,x:28, z:-28,v:1.00,ry:4.7},
+  {p:0,x:35, z:-25,v:1.00,ry:2.2},{p:2,x:42, z:18, v:1.05,ry:0.9},
+  {p:3,x:-38,z:-18,v:0.95,ry:3.3},{p:4,x:-45,z:30, v:1.00,ry:5.5},
+  {p:0,x:28, z:42, v:1.10,ry:1.4},{p:2,x:-28,z:38, v:0.95,ry:2.8},
+  {p:3,x:48, z:-40,v:1.00,ry:4.1},{p:4,x:-52,z:-42,v:1.10,ry:0.5},
+  {p:0,x:70, z:-15,v:1.05,ry:3.7},{p:2,x:15, z:-78,v:1.00,ry:1.1},  // laderas de montaña
+  {p:3,x:-75,z:20, v:1.10,ry:2.4},{p:4,x:60, z:55, v:0.95,ry:5.0}
  ];
  var alturas=[5.5,0,3.5,5.5,6.0]; // PineTree_3 es enano: altura propia
  datos.forEach(function(d){
@@ -299,8 +368,7 @@ new GLTFLoader().load('models/grupo_pinos.glb',function(gltf){
   var esc=((alturas[d.p]||5.5)/Math.max(0.001,b0.getSize(new THREE.Vector3()).y))*d.v;
   inst.scale.setScalar(esc);
   inst.rotation.y=d.ry;
-  var b=new THREE.Box3().setFromObject(inst);   // asentar la base en el suelo
-  inst.position.set(d.x-(b.min.x+b.max.x)/2,-b.min.y,d.z-(b.min.z+b.max.z)/2);
+  anclarSuelo(inst,d.x,d.z);        // base apoyada sobre el relieve
   scene.add(inst);
   arboles.push({x:d.x,z:d.z,r:0.6});            // colisión del tronco
  });
@@ -315,9 +383,10 @@ new GLTFLoader().load('models/grupo_pinos.glb',function(gltf){
 var items=[],inv={rama:0,piedraP:0};
 var invAbierta=false,piedraGrandeCargada=false;
 var protoPGrande=null,protoPPeq=null,protoRama=null;
-function anclarSuelo(inst,x,z){       // centra XZ y apoya la base en y=0
+function anclarSuelo(inst,x,z){       // centra XZ y apoya la base sobre el relieve
  var b=new THREE.Box3().setFromObject(inst);
- inst.position.set(x-(b.min.x+b.max.x)/2,-b.min.y,z-(b.min.z+b.max.z)/2);
+ var y=alturaTerreno(x,z);
+ inst.position.set(x-(b.min.x+b.max.x)/2,y-b.min.y,z-(b.min.z+b.max.z)/2);
 }
 /* la piedra grande trae vértices atípicos que descuadran su caja:
    se recortan al rango del 5%-95% para que el centro real coincida */
@@ -515,6 +584,16 @@ var player={
  vy:0, onGround:true, yaw:0, pitch:0
 };
 var keys={};
+/* pendiente máxima que el jugador puede subir: tan(45°)≈1.0 —
+   más allá, el terreno bloquea el paso y desliza (no se puede escalar el muro) */
+var PENDIENTE_MAX=1.0;
+function puedePaso(dx,dz){
+ var nx=player.pos.x+dx,nz=player.pos.z+dz;
+ if(nx>BOUND||nx<-BOUND||nz>BOUND||nz<-BOUND)return false;
+ var dist=Math.sqrt(dx*dx+dz*dz);
+ if(dist<0.000001)return true;
+ return alturaTerreno(nx,nz)-alturaTerreno(player.pos.x,player.pos.z)<=PENDIENTE_MAX*dist;
+}
 
 /* ---------- entrada: teclado ---------- */
 window.addEventListener('keydown',function(e){
@@ -625,15 +704,28 @@ function mover(dt){
  var vel=corriendo?RUN:WALK;
  player.vel.x=vx*vel;
  player.vel.z=vz*vel;
+ // mover con bloqueo de pendientes: las montañas cierran el mapa por sí solas
+ var pasoX=player.vel.x*dt,pasoZ=player.vel.z*dt;
+ if(puedePaso(pasoX,pasoZ)){
+  player.pos.x+=pasoX;player.pos.z+=pasoZ;
+ }else if(puedePaso(pasoX,0)){
+  player.pos.x+=pasoX;              // deslizar por la ladera (solo un eje)
+ }else if(puedePaso(0,pasoZ)){
+  player.pos.z+=pasoZ;
+ }else{
+  player.vel.x=0;player.vel.z=0;
+ }
  player.vy+=GRAV*dt;
- player.pos.x+=player.vel.x*dt;
- player.pos.z+=player.vel.z*dt;
  player.pos.y+=player.vy*dt;
- if(player.pos.y<=0){player.pos.y=0;player.vy=0;player.onGround=true;}
- if(player.pos.x>BOUND)player.pos.x=BOUND;
- if(player.pos.x<-BOUND)player.pos.x=-BOUND;
- if(player.pos.z>BOUND)player.pos.z=BOUND;
- if(player.pos.z<-BOUND)player.pos.z=-BOUND;
+ var sueloY=alturaTerreno(player.pos.x,player.pos.z);
+ if(player.pos.y<=sueloY){
+  player.pos.y=sueloY;player.vy=0;player.onGround=true;
+ }else if(player.vy<=0&&player.pos.y-sueloY<0.5){
+  player.pos.y=sueloY;              // pegado al suelo al bajar pendientes suaves
+  player.onGround=true;
+ }else{
+  player.onGround=false;
+ }
  // colisión con los troncos de los árboles (empuje radial)
  for(var i=0;i<arboles.length;i++){
   var a=arboles[i],dx=player.pos.x-a.x,dz=player.pos.z-a.z,d2=dx*dx+dz*dz;
@@ -701,7 +793,7 @@ camera.position.set(0,EYE,0);
 camera.rotation.y=0;
 animar();
 /* API de depuración para QA automatizado */
-window.F0={player:player,estaBloqueado:function(){return bloqueado;},jugando:function(){return G_jugando;}};
+window.F0={player:player,estaBloqueado:function(){return bloqueado;},jugando:function(){return G_jugando;},terreno:alturaTerreno,alturaBase:alturaBase,paso:function(n,dt){for(var i=0;i<n;i++)mover(dt||0.05);}};
 window.F1={manos:manos,golpeando:function(){return golpeT>0;},factorVel:function(){return factorVel;},factorAire:function(){return factorAire;},golpe:golpe,guantesGlb:function(){return manosGlbListas;}};
 window.F2={arboles:function(){return arboles.length;},listos:function(){return arbolesListos;},pinos:function(){return pinosListos;},variantes:function(){return pinosProto;},escena:scene};
 window.F3={items:function(){return items.length;},tomados:function(){var n=0;for(var i=0;i<items.length;i++)if(items[i].tomado)n++;return n;},inv:function(){return inv;},cargada:function(){return piedraGrandeCargada;},abierta:function(){return invAbierta;},abrirInv:abrirInv,cerrarInv:cerrarInv,recoger:recogerCercano,

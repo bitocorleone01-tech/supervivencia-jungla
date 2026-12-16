@@ -2,9 +2,9 @@
 
 Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido desde cero con **Three.js** (WebGL, sin instalar nada). Se desarrolla **por fases**: cada fase se prueba jugándola antes de añadir la siguiente.
 
-**Estado actual: FASE 2 — recolección: piedras y ramas + mochila** ✅ *(Fase 0 y 1 ya validadas)*
+**Estado actual: TERRENO GREEN HELL — valle selvático + montañas** ✅ *(Fases 0, 1 y 2 ya validadas)*
 
-## 🎮 Qué hay ahora (Fase 0 + 1 + 2)
+## 🎮 Qué hay ahora (Fase 0 + 1 + 2 + terreno)
 
 - Mapa vacío de 400×400 m (plano con textura de hierba generada, cielo y niebla — nada de objetos, a propósito)
 - Personaje en primera persona: cámara a la altura de los ojos (1,7 m)
@@ -18,6 +18,10 @@ Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido des
 - Soporte táctil básico (joystick + deslizar para mirar + botón de salto)
 - Motor local: `libs/three.module.js` (r159 en módulos ES + GLTFLoader, sin CDNs — funciona offline)
 - Carga de modelos: `models/manos.glb` vía GLTFLoader (ruta lista para árboles, ítems y fauna)
+- **TERRENO estilo Green Hell**: valle selvático central de 240×240 m (antes 400×400 plano) rodeado de **montañas de 40-50 m que cierran el mapa**. Alturas generadas proceduralmente con ruido fractal determinista (semilla fija → mismo mapa siempre): suelo ondulado ±1,5 m, 4 lomas suaves (6-9 m), crestas irregulares y escarpes en el perímetro que impiden salir
+- **Color por vértice según altura y pendiente**: hierba de jungla con manchas en el valle, banda de tierra y **roca gris en las laderas empinadas**; neblina selvática verde-gris que funde las montañas con el cielo
+- **Física sobre el relieve**: el jugador camina sobre la altura real del terreno (muestreo bilineal), sube pendientes de hasta 45°, **desliza por las laderas** cuando el paso está bloqueado y queda pegado al suelo al bajar; las montañas actúan de muro natural (sin salirse del mapa)
+- **Jungla densificada y anclada al relieve**: 10 árboles y 22 pinos (4 de ellos en las laderas de las montañas); árboles, piedras y ramas se apoyan sobre la altura real del terreno
 - **4 árboles de prueba** (avance Fase 4): modelo `models/arbol_pequeno.glb` plantados cerca del spawn con variación de escala/giro, recoloreados (corteza marrón, hojas verde jungla) y **colisión con el tronco** (no se atraviesan)
 - **10 pinos con texturas** (avance Fase 4): `models/grupo_pinos.glb` trae 5 variantes en un archivo; el código las extrae por nodos, siembra mezcladas con alturas propias (incl. un pino enano), corrige los materiales del archivo (metallic que lavaba las texturas → mate; follaje semitransparente → recorte alfa), aplica tinte verde sobre el dorado original y **colisión con el tronco**. Se excluye la variante que viene modelada "caída"
 - **FASE 2 — ítems recogibles**: piedra grande, piedra pequeña y rama (`models/piedra_grande.glb`, `piedra_pequena.glb`, `rama.glb`) tiradas por el suelo cerca del spawn (2 grandes, 4 pequeñas, 4 ramas)
@@ -56,7 +60,8 @@ También corre directo en la preview del chat y en GitHub Pages.
 | --- | --- | --- |
 | 0 | Mapa vacío + personaje FPS (movimiento, cámara, salto) | ✅ |
 | 1 | Manos en primera persona + animaciones + golpe de prueba | ✅ |
-| 2 | Primer objeto recogible en el suelo (+ mochila básica) | ✅ actual |
+| 2 | Primer objeto recogible en el suelo (+ mochila básica) | ✅ |
+| 2.5 | Terreno estilo Green Hell: valle selvático + montañas perimetrales | ✅ actual |
 | 3 | Herramientas + animaciones de uso | ⬜ |
 | 4 | Árboles y rocas interactivos (talar/picar) | ⬜ |
 | 5 | Inventario + crafting (hacha, fogata, refugio) | ⬜ |
@@ -75,7 +80,7 @@ https://bitocorleone01-tech.github.io/supervivencia-jungla/
 ## 🗂️ Estructura
 
 ```
-index.html                      ← juego (Fase 2)
+index.html                      ← juego (terreno Green Hell + recolección)
 models/manos.glb                ← modelo de mano (Quaternius, CC0)
 models/arbol_pequeno.glb        ← árbol de prueba (3.088 tris)
 models/grupo_pinos.glb          ← grupo con 5 variantes de pino (texturizado)
