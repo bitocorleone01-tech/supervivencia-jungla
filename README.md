@@ -2,9 +2,9 @@
 
 Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido desde cero con **Three.js** (WebGL, sin instalar nada). Se desarrolla **por fases**: cada fase se prueba jugándola antes de añadir la siguiente.
 
-**Estado actual: TERRENO GREEN HELL — valle selvático + montañas** ✅ *(Fases 0, 1 y 2 ya validadas)*
+**Estado actual: TERRENO GREEN HELL + MÚSICA AMBIENTE — valle selvático, montañas y sonido** ✅ *(Fases 0, 1 y 2 ya validadas)*
 
-## 🎮 Qué hay ahora (Fase 0 + 1 + 2 + terreno)
+## 🎮 Qué hay ahora (Fase 0 + 1 + 2 + terreno + música)
 
 - Mapa vacío de 400×400 m (plano con textura de hierba generada, cielo y niebla — nada de objetos, a propósito)
 - Personaje en primera persona: cámara a la altura de los ojos (1,7 m)
@@ -31,6 +31,12 @@ Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido des
 - **Piedra pequeña y rama**: se guardan en la mochila con contador (la pequeña escala 0,20 m vs 0,55 m de la grande en el suelo)
 - **Mochila 🎒**: botón en pantalla + tecla **E** (PC); panel con botón **✕** para cerrar, contador de ramas y piedras pequeñas, y estado de la piedra grande cargada
 - Limpieza de geometría de la piedra grande (vértices atípicos del archivo que descuadraban su posición)
+- **MÚSICA AMBIENTE ESTILO GREEN HELL** — sintetizada en vivo con Web Audio API, **sin archivos de audio** (cero descargas, funciona offline, bucle infinito):
+  - Pad cálido de acordes lentos (Am-F-C-G) con filtro suave y reverb propia
+  - Melodía tipo flauta pentatónica con vibrato, notas aleatorias cada 2-6 s
+  - Percusión grave suave estilo tribal (a veces doble golpe)
+  - Ambiente de jungla: gorjeos de pájaros con paneo estéreo aleatorio + brillo de insectos de fondo
+  - Botón 🔊 en pantalla (móvil) y tecla **M** (PC); arranca al pulsar JUGAR (los navegadores exigen un gesto)
 
 ## 🕹️ Controles
 
@@ -42,6 +48,7 @@ Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido des
 | Saltar | ESPACIO | Botón SALTAR |
 | Golpe / recoger | CLIC izquierdo | Toque rápido en la mitad derecha |
 | Abrir/cerrar mochila | **E** o botón 🎒 | Botón 🎒 |
+| Música sí/no | **M** | Botón 🔊 |
 | Liberar ratón | ESC | — |
 
 ## ▶️ Probar

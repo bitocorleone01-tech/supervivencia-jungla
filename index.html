@@ -37,6 +37,8 @@
   /* Mochila (FASE 2) */
   #bMoch{position:fixed;right:20px;bottom:calc(108px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:rgba(20,40,20,.55);border:2px solid rgba(140,200,120,.5);color:#dff0d0;font-size:26px;pointer-events:auto;z-index:25;cursor:pointer;font-family:inherit;}
   #bMoch:active{transform:scale(.96);}
+  #bMus{position:fixed;right:20px;bottom:calc(176px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:rgba(20,40,20,.55);border:2px solid rgba(140,200,120,.5);color:#dff0d0;font-size:24px;pointer-events:auto;z-index:25;cursor:pointer;font-family:inherit;}
+  #bMus:active{transform:scale(.96);}
   #inv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:26;display:none;flex-direction:column;gap:10px;background:rgba(10,25,10,.94);border:2px solid #4a7a3a;border-radius:16px;padding:18px 18px 14px;width:min(320px,92vw);color:#dfeadb;pointer-events:auto;box-shadow:0 12px 50px rgba(0,0,0,.6);}
   #inv h2{font-size:18px;color:#e8c860;letter-spacing:1px;margin:0 0 4px;}
   #cerrarInv{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid #4a7a3a;color:#e8f0d8;font-size:15px;cursor:pointer;}
@@ -55,7 +57,7 @@
     <div id="pos">x 0.0 · z 0.0 · y 0.0</div>
     <div id="fps">FPS: --</div>
   </div>
-  <div id="hint">WASD moverse · SHIFT correr · ESPACIO saltar · CLIC recoger · E mochila · ESC menú</div>
+  <div id="hint">WASD moverse · SHIFT correr · ESPACIO saltar · CLIC recoger · E mochila · M música · ESC menú</div>
 </div>
 <div id="mctl">
   <div id="joyZone"><div id="joy"><div id="knob"></div></div></div>
@@ -63,6 +65,7 @@
   <button id="bJump">SALTAR</button>
 </div>
 <button id="bMoch" title="Mochila">🎒</button>
+<button id="bMus" title="Música (M)">🔊</button>
 <div id="inv">
   <button id="cerrarInv" title="Cerrar">✕</button>
   <h2>🎒 MOCHILA</h2>
@@ -533,6 +536,142 @@ document.getElementById('bMoch').addEventListener('touchstart',function(e){
 document.getElementById('cerrarInv').addEventListener('click',function(e){
  e.stopPropagation();cerrarInv();
 });
+
+/* ---------- MÚSICA AMBIENTE ESTILO GREEN HELL (Web Audio, sin archivos) ----------
+   Todo se sintetiza en vivo y suena en bucle infinito, igual que el terreno:
+   pad cálido de acordes lentos (Am-F-C-G) + melodía tipo flauta pentatónica +
+   percusión grave suave estilo tribal + ambiente de jungla (pájaros, insectos).
+   Arranca al pulsar JUGAR (los navegadores exigen un gesto del usuario). */
+var mCtx=null,mMaster=null,mReverb=null,mMusicaOn=true;
+function mReverbCrear(){                    // impulso de reverb: ruido con caída
+ var dur=2.6,mues=mCtx.sampleRate,buf=mCtx.createBuffer(2,mues,mCtx.sampleRate);
+ for(var c=0;c<2;c++){
+  var ch=buf.getChannelData(c);
+  for(var i=0;i<mues;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/mues,2.2);
+ }
+ var conv=mCtx.createConvolver();conv.buffer=buf;return conv;
+}
+function mEnviar(vol,rev){                  // cadena gain → salida (+ envío a reverb)
+ var g=mCtx.createGain();g.gain.value=vol;g.connect(mMaster);
+ if(rev){var s=mCtx.createGain();s.gain.value=rev;s.connect(mReverb);}
+ return g;
+}
+function mPad(nota,comienzo,dur){           // una voz del pad: 2 osciladores desafinados
+ var v=mCtx.createGain();
+ v.gain.setValueAtTime(0.0001,comienzo);
+ v.gain.exponentialRampToValueAtTime(0.9,comienzo+2.6);
+ v.gain.setValueAtTime(0.9,comienzo+dur-3);
+ v.gain.exponentialRampToValueAtTime(0.0001,comienzo+dur);
+ var f=mCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=850;f.Q.value=0.4;
+ v.connect(f);f.connect(mEnviar(0.05,0.6));
+ [0,-7].forEach(function(d){
+  var o=mCtx.createOscillator();o.type='triangle';o.frequency.value=nota;
+  o.detune.value=d;o.connect(v);o.start(comienzo);o.stop(comienzo+dur);
+ });
+}
+var mAcordes=[[110,164.81,220,261.63],[87.31,130.81,174.61,220],[130.81,164.81,196,246.94],[98,146.83,196,246.94]]; // Am F C G
+var mPaso=0;
+function mAcordeFondo(){
+ var t=mCtx.currentTime+0.05;
+ mAcordes[mPaso%mAcordes.length].forEach(function(n){mPad(n,t,9.5);});
+ mPaso++;
+ setTimeout(mAcordeFondo,9000);
+}
+function mFlauta(){                          // nota pentatónica con vibrato y reverb
+ var t=mCtx.currentTime;
+ var notas=[440,523.25,587.33,659.25,783.99];
+ var o=mCtx.createOscillator();o.type='sine';
+ o.frequency.value=notas[Math.floor(Math.random()*notas.length)];
+ var vib=mCtx.createOscillator();vib.frequency.value=5.2;
+ var vg=mCtx.createGain();vg.gain.value=4;vib.connect(vg);vg.connect(o.frequency);
+ var env=mCtx.createGain();
+ env.gain.setValueAtTime(0.0001,t);
+ env.gain.exponentialRampToValueAtTime(0.07,t+0.18);
+ env.gain.exponentialRampToValueAtTime(0.05,t+0.9);
+ env.gain.exponentialRampToValueAtTime(0.0001,t+1.6);
+ env.connect(mEnviar(1,0.8));o.connect(env);
+ o.start(t);o.stop(t+1.7);vib.start(t);vib.stop(t+1.7);
+ setTimeout(mFlauta,1800+Math.random()*4200);
+}
+function mGolpe(){                           // tambor grave suave (log drum)
+ var t=mCtx.currentTime;
+ var o=mCtx.createOscillator();o.type='sine';
+ o.frequency.setValueAtTime(105,t);
+ o.frequency.exponentialRampToValueAtTime(48,t+0.28);
+ var env=mCtx.createGain();
+ env.gain.setValueAtTime(0.0001,t);
+ env.gain.exponentialRampToValueAtTime(0.16,t+0.02);
+ env.gain.exponentialRampToValueAtTime(0.0001,t+0.5);
+ env.connect(mEnviar(1,0.25));o.connect(env);
+ o.start(t);o.stop(t+0.55);
+}
+function mPercusion(){
+ if(mMusicaOn){
+  mGolpe();
+  if(Math.random()<0.35)setTimeout(mGolpe,320);   // a veces doble golpe tribal
+ }
+ setTimeout(mPercusion,2400+Math.random()*2600);
+}
+function mPajaro(){                          // gorjeo con barrido de frecuencia y paneo
+ var t=mCtx.currentTime;
+ var base=1800+Math.random()*1800;
+ var o=mCtx.createOscillator();o.type='sine';
+ o.frequency.setValueAtTime(base,t);
+ o.frequency.exponentialRampToValueAtTime(base*(1.4+Math.random()*0.6),t+0.07);
+ o.frequency.exponentialRampToValueAtTime(base*0.8,t+0.15);
+ var env=mCtx.createGain();
+ env.gain.setValueAtTime(0.0001,t);
+ env.gain.exponentialRampToValueAtTime(0.028,t+0.02);
+ env.gain.exponentialRampToValueAtTime(0.0001,t+0.18);
+ env.connect(mEnviar(1,0.45));o.connect(env);
+ if(mCtx.createStereoPanner){
+  var pan=mCtx.createStereoPanner();pan.pan.value=Math.random()*1.6-0.8;
+  env.disconnect();env.connect(pan);pan.connect(mMaster);
+ }
+ o.start(t);o.stop(t+0.2);
+ setTimeout(mPajaro,1200+Math.random()*3800);
+}
+function mInsectos(){                        // brillo constante de insectos nocturnos
+ var tam=mCtx.sampleRate*2,buf=mCtx.createBuffer(1,tam,mCtx.sampleRate);
+ var d=buf.getChannelData(0);
+ for(var i=0;i<tam;i++)d[i]=Math.random()*2-1;
+ var src=mCtx.createBufferSource();src.buffer=buf;src.loop=true;
+ var f=mCtx.createBiquadFilter();f.type='bandpass';f.frequency.value=6800;f.Q.value=9;
+ var base=mCtx.createGain();base.gain.value=0.012;
+ var am=mCtx.createOscillator();am.frequency.value=0.9;
+ var ag=mCtx.createGain();ag.gain.value=0.006;
+ am.connect(ag);ag.connect(base.gain);
+ src.connect(f);f.connect(base);base.connect(mMaster);
+ src.start();am.start();
+}
+function musicaIniciar(){
+ if(mCtx)return;
+ try{mCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(err){return;}
+ mMaster=mCtx.createGain();
+ mMaster.gain.value=mMusicaOn?0.85:0.0001;
+ mMaster.connect(mCtx.destination);
+ mReverb=mReverbCrear();mReverb.connect(mMaster);
+ mInsectos();
+ setTimeout(mAcordeFondo,60);
+ setTimeout(mFlauta,2600);
+ setTimeout(mPercusion,1500);
+ setTimeout(mPajaro,900);
+ if(mCtx.state==='suspended')mCtx.resume();
+}
+function musicaAlternar(){
+ mMusicaOn=!mMusicaOn;
+ document.getElementById('bMus').textContent=mMusicaOn?'🔊':'🔇';
+ if(mCtx){
+  mMaster.gain.cancelScheduledValues(mCtx.currentTime);
+  mMaster.gain.setTargetAtTime(mMusicaOn?0.85:0.0001,mCtx.currentTime,0.4);
+ }
+}
+document.getElementById('bMus').addEventListener('click',function(e){
+ e.stopPropagation();musicaAlternar();
+});
+document.getElementById('bMus').addEventListener('touchstart',function(e){
+ e.preventDefault();e.stopPropagation();musicaAlternar();
+},{passive:false});
 document.getElementById('cerrarInv').addEventListener('touchstart',function(e){
  e.preventDefault();e.stopPropagation();cerrarInv();
 },{passive:false});
@@ -635,6 +774,7 @@ window.addEventListener('keydown',function(e){
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].indexOf(k)>=0)e.preventDefault();
  keys[k]=true;
  if((k==='e'||k==='i')&&G_jugando&&!esTactil){if(invAbierta)cerrarInv();else abrirInv();}
+ if(k==='m')musicaAlternar();
  if(k==='escape'&&invAbierta)cerrarInv();
  if(k===' '&&player.onGround&&G_jugando){player.vy=JUMP;player.onGround=false;}
 });
@@ -815,6 +955,7 @@ document.getElementById('bPlay').addEventListener('click',function(){
  G_jugando=true;
  document.getElementById('ov').style.display='none';
  pedirMirada();
+ musicaIniciar();
 });
 document.getElementById('bPlay').addEventListener('touchstart',function(e){
  e.preventDefault();
@@ -822,12 +963,13 @@ document.getElementById('bPlay').addEventListener('touchstart',function(e){
  document.getElementById('mctl').style.display='block';
  G_jugando=true;
  document.getElementById('ov').style.display='none';
+ musicaIniciar();
 },{passive:false});
 camera.position.set(0,EYE,0);
 camera.rotation.y=0;
 animar();
 /* API de depuración para QA automatizado */
-window.F0={player:player,estaBloqueado:function(){return bloqueado;},jugando:function(){return G_jugando;},terreno:alturaTerreno,alturaBase:alturaBase,paso:function(n,dt){for(var i=0;i<n;i++)mover(dt||0.05);}};
+window.F0={player:player,estaBloqueado:function(){return bloqueado;},jugando:function(){return G_jugando;},terreno:alturaTerreno,alturaBase:alturaBase,paso:function(n,dt){for(var i=0;i<n;i++)mover(dt||0.05);},musica:function(){return mCtx?{estado:mCtx.state,on:mMusicaOn}:null;}};
 window.F1={manos:manos,golpeando:function(){return golpeT>0;},factorVel:function(){return factorVel;},factorAire:function(){return factorAire;},golpe:golpe,guantesGlb:function(){return manosGlbListas;}};
 window.F2={arboles:function(){return arboles.length;},listos:function(){return arbolesListos;},pinos:function(){return pinosListos;},variantes:function(){return pinosProto;},escena:scene};
 window.F3={items:function(){return items.length;},tomados:function(){var n=0;for(var i=0;i<items.length;i++)if(items[i].tomado)n++;return n;},inv:function(){return inv;},cargada:function(){return piedraGrandeCargada;},abierta:function(){return invAbierta;},abrirInv:abrirInv,cerrarInv:cerrarInv,recoger:recogerCercano,
