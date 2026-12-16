@@ -34,38 +34,59 @@
   #knob{position:absolute;left:50%;top:50%;width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.32);transform:translate(-50%,-50%);}
   #bJump{position:absolute;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:74px;height:74px;border-radius:50%;background:rgba(20,40,20,.55);border:2px solid rgba(140,200,120,.5);color:#dff0d0;font-size:12px;font-weight:bold;pointer-events:auto;font-family:inherit;}
   #lookZone{position:absolute;right:0;top:0;width:50%;height:100%;pointer-events:auto;}
+  /* Mochila (FASE 2) */
+  #bMoch{position:fixed;right:20px;bottom:calc(108px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:rgba(20,40,20,.55);border:2px solid rgba(140,200,120,.5);color:#dff0d0;font-size:26px;pointer-events:auto;z-index:25;cursor:pointer;font-family:inherit;}
+  #bMoch:active{transform:scale(.96);}
+  #inv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:26;display:none;flex-direction:column;gap:10px;background:rgba(10,25,10,.94);border:2px solid #4a7a3a;border-radius:16px;padding:18px 18px 14px;width:min(320px,92vw);color:#dfeadb;pointer-events:auto;box-shadow:0 12px 50px rgba(0,0,0,.6);}
+  #inv h2{font-size:18px;color:#e8c860;letter-spacing:1px;margin:0 0 4px;}
+  #cerrarInv{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid #4a7a3a;color:#e8f0d8;font-size:15px;cursor:pointer;}
+  .filaInv{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid #2f5227;border-radius:10px;padding:9px 12px;font-size:15px;}
+  .emojiInv{font-size:20px;}
+  .nomInv{flex:1;}
+  .cantInv{color:#e8c860;font-weight:bold;}
+  .notaInv{font-size:11px;color:#8fae7e;line-height:1.4;}
 </style>
 </head>
 <body>
 <div id="hud">
   <div id="cross"></div>
   <div id="badge">
-    <div id="fase"><b>FASE 1</b> — Manos + árboles y pinos de prueba</div>
+    <div id="fase"><b>FASE 2</b> — Recolección: piedras y ramas</div>
     <div id="pos">x 0.0 · z 0.0 · y 0.0</div>
     <div id="fps">FPS: --</div>
   </div>
-  <div id="hint">WASD moverse · SHIFT correr · ESPACIO saltar · CLIC golpe · ESC menú</div>
+  <div id="hint">WASD moverse · SHIFT correr · ESPACIO saltar · CLIC recoger · E mochila · ESC menú</div>
 </div>
 <div id="mctl">
   <div id="joyZone"><div id="joy"><div id="knob"></div></div></div>
   <div id="lookZone"></div>
   <button id="bJump">SALTAR</button>
 </div>
+<button id="bMoch" title="Mochila">🎒</button>
+<div id="inv">
+  <button id="cerrarInv" title="Cerrar">✕</button>
+  <h2>🎒 MOCHILA</h2>
+  <div class="filaInv"><span class="emojiInv">🪵</span><span class="nomInv">Rama</span><span class="cantInv" id="invRama">× 0</span></div>
+  <div class="filaInv"><span class="emojiInv">🪨</span><span class="nomInv">Piedra pequeña</span><span class="cantInv" id="invPP">× 0</span></div>
+  <div class="filaInv" id="invPG" style="display:none"><span class="emojiInv">🪨</span><span class="nomInv">Piedra grande</span><span class="cantInv">en la mano</span></div>
+  <div class="notaInv">La piedra grande no cabe en la mochila: se lleva cargando en la mano derecha.</div>
+</div>
 <div id="ov">
   <div class="panel">
     <h1>🌴 SELVA 3D</h1>
-    <div class="sub">FASE 1 — Manos en primera persona, animadas al caminar, correr y saltar</div>
+    <div class="sub">FASE 2 — Recolección: piedras y ramas por el suelo + mochila</div>
     <div class="ctrls">
       <div><b>Ratón</b> — mirar alrededor</div>
       <div><b>WASD</b> — caminar</div>
       <div><b>SHIFT</b> — correr</div>
       <div><b>ESPACIO</b> — saltar</div>
+      <div><b>CLIC IZQ</b> — recoger (cerca de un ítem)</div>
+      <div><b>E</b> — abrir / cerrar la mochila</div>
       <div><b>ESC</b> — liberar el ratón</div>
-      <div><b>CLIC IZQ</b> — golpe de prueba</div>
-      <div><b>Móvil</b> — joystick + deslizar para mirar</div>
+      <div><b>Móvil</b> — joystick + deslizar + toque rápido</div>
     </div>
     <button id="bPlay">▶ JUGAR</button>
-    <div class="nota">Fase 1: manos visibles con animaciones de caminar, correr, saltar y golpe de prueba (base para las herramientas de las próximas fases).</div>
+    <div class="nota">Fase 2: piedras y ramas tiradas por el mapa. La piedra grande se carga en la mano derecha (no cabe en la mochila); la piedra pequeña y las ramas se guardan en la mochila 🎒.</div>
   </div>
 </div>
 <script type="importmap">
@@ -287,12 +308,179 @@ new GLTFLoader().load('models/grupo_pinos.glb',function(gltf){
 },undefined,function(){
  console.warn('models/grupo_pinos.glb no cargó — sin pinos');
 });
+/* ---------- FASE 2: ítems recogibles ----------
+   Piedra grande, piedra pequeña y rama, tiradas por el suelo.
+   La grande se lleva CARGADA en la mano derecha (no va a la mochila);
+   la pequeña y las ramas se guardan en la mochila 🎒. */
+var items=[],inv={rama:0,piedraP:0};
+var invAbierta=false,piedraGrandeCargada=false;
+var protoPGrande=null,protoPPeq=null,protoRama=null;
+function anclarSuelo(inst,x,z){       // centra XZ y apoya la base en y=0
+ var b=new THREE.Box3().setFromObject(inst);
+ inst.position.set(x-(b.min.x+b.max.x)/2,-b.min.y,z-(b.min.z+b.max.z)/2);
+}
+/* la piedra grande trae vértices atípicos que descuadran su caja:
+   se recortan al rango del 5%-95% para que el centro real coincida */
+function limpiarGeometria(proto){
+ proto.traverse(function(o){
+  if(!o.isMesh||!o.geometry||!o.geometry.attributes.position)return;
+  var pos=o.geometry.attributes.position,n=pos.count;
+  if(n<8)return;
+  var ax=[[],[],[]];
+  for(var i=0;i<n;i++){ax[0].push(pos.getX(i));ax[1].push(pos.getY(i));ax[2].push(pos.getZ(i));}
+  for(var k=0;k<3;k++)ax[k].sort(function(a,b){return a-b;});
+  var lo=[ax[0][Math.floor(n*0.05)],ax[1][Math.floor(n*0.05)],ax[2][Math.floor(n*0.05)]];
+  var hi=[ax[0][Math.ceil(n*0.95)-1],ax[1][Math.ceil(n*0.95)-1],ax[2][Math.ceil(n*0.95)-1]];
+  for(var j=0;j<n;j++){
+   var vx=pos.getX(j),vy=pos.getY(j),vz=pos.getZ(j);
+   if(vx<lo[0])vx=lo[0];if(vx>hi[0])vx=hi[0];
+   if(vy<lo[1])vy=lo[1];if(vy>hi[1])vy=hi[1];
+   if(vz<lo[2])vz=lo[2];if(vz>hi[2])vz=hi[2];
+   pos.setXYZ(j,vx,vy,vz);
+  }
+  pos.needsUpdate=true;
+  o.geometry.computeBoundingBox();
+  o.geometry.computeBoundingSphere();
+ });
+}
+new GLTFLoader().load('models/piedra_grande.glb',function(gltf){
+ var proto=gltf.scene;
+ limpiarGeometria(proto);
+ var caja0=new THREE.Box3().setFromObject(proto);
+ var esc=0.55/Math.max(0.001,Math.max(caja0.getSize(new THREE.Vector3()).x,caja0.getSize(new THREE.Vector3()).y,caja0.getSize(new THREE.Vector3()).z));
+ var matPiedra=new THREE.MeshStandardMaterial({color:0x8b8f94,roughness:0.95,metalness:0});
+ proto.traverse(function(o){if(o.isMesh)o.material=matPiedra;});
+ protoPGrande=proto;
+ [{x:4,z:3,ry:0.8},{x:-6,z:-4,ry:2.9}].forEach(function(d){
+  var inst=proto.clone();
+  inst.scale.setScalar(esc);
+  inst.rotation.set(0.06,d.ry,0.04);
+  anclarSuelo(inst,d.x,d.z);
+  scene.add(inst);
+  items.push({tipo:'grande',x:d.x,z:d.z,obj:inst,tomado:false});
+ });
+},undefined,function(){console.warn('models/piedra_grande.glb no cargó');});
+new GLTFLoader().load('models/piedra_pequena.glb',function(gltf){
+ var proto=gltf.scene;
+ var caja0=new THREE.Box3().setFromObject(proto);
+ var esc=0.20/Math.max(0.001,Math.max(caja0.getSize(new THREE.Vector3()).x,caja0.getSize(new THREE.Vector3()).y,caja0.getSize(new THREE.Vector3()).z)); // claramente menor que la grande
+ var matPiedraP=new THREE.MeshStandardMaterial({color:0x9aa0a5,roughness:0.95,metalness:0});
+ proto.traverse(function(o){if(o.isMesh)o.material=matPiedraP;});
+ protoPPeq=proto;
+ [{x:-3,z:6,ry:1.1},{x:7,z:-5,ry:0.4},{x:2,z:-9,ry:2.2},{x:-8,z:2,ry:3.6}].forEach(function(d){
+  var inst=proto.clone();
+  inst.scale.setScalar(esc);
+  inst.rotation.set(0.08,d.ry,0.06);
+  anclarSuelo(inst,d.x,d.z);
+  scene.add(inst);
+  items.push({tipo:'pequena',x:d.x,z:d.z,obj:inst,tomado:false});
+ });
+},undefined,function(){console.warn('models/piedra_pequena.glb no cargó');});
+new GLTFLoader().load('models/rama.glb',function(gltf){
+ var proto=gltf.scene;
+ // mantiene su textura, pero corrige acabados problemáticos del archivo
+ proto.traverse(function(o){
+  if(o.isMesh&&o.material){
+   o.material.metalness=0;
+   o.material.roughness=0.95;
+   o.material.transparent=false;
+   o.material.alphaTest=0.5;
+   o.material.depthWrite=true;
+  }
+ });
+ protoRama=proto;
+ var caja0=new THREE.Box3().setFromObject(proto);
+ var esc=1.3/Math.max(0.001,Math.max(caja0.getSize(new THREE.Vector3()).x,caja0.getSize(new THREE.Vector3()).z)); // largo ≈1,3 m
+ [{x:5,z:7,ry:0.9},{x:-4,z:-7,ry:2.5},{x:9,z:4,ry:4.2},{x:0,z:-13,ry:1.7}].forEach(function(d){
+  var inst=proto.clone();
+  inst.scale.setScalar(esc);
+  inst.rotation.set(0,d.ry,0);
+  anclarSuelo(inst,d.x,d.z);          // tirada en el suelo
+  scene.add(inst);
+  items.push({tipo:'rama',x:d.x,z:d.z,obj:inst,tomado:false});
+ });
+},undefined,function(){console.warn('models/rama.glb no cargó');});
+/* mochila: abrir/cerrar y actualizar contadores */
+var elInv=document.getElementById('inv'),elInvRama=document.getElementById('invRama'),elInvPP=document.getElementById('invPP'),elInvPG=document.getElementById('invPG');
+function invActualizar(){
+ elInvRama.textContent='× '+inv.rama;
+ elInvPP.textContent='× '+inv.piedraP;
+ elInvPG.style.display=piedraGrandeCargada?'flex':'none';
+}
+function abrirInv(){
+ if(!G_jugando)return;
+ invAbierta=true;
+ elInv.style.display='flex';
+ invActualizar();
+ if(bloqueado)document.exitPointerLock();   // liberar el cursor para usar el panel
+}
+function cerrarInv(){
+ invAbierta=false;
+ elInv.style.display='none';
+ if(!esTactil&&G_jugando)pedirMirada();     // al cerrar, devolver el ratón (PC)
+}
+document.getElementById('bMoch').addEventListener('click',function(e){
+ e.stopPropagation();
+ if(invAbierta)cerrarInv();else abrirInv();
+});
+document.getElementById('bMoch').addEventListener('touchstart',function(e){
+ e.preventDefault();e.stopPropagation();
+ if(invAbierta)cerrarInv();else abrirInv();
+},{passive:false});
+document.getElementById('cerrarInv').addEventListener('click',function(e){
+ e.stopPropagation();cerrarInv();
+});
+document.getElementById('cerrarInv').addEventListener('touchstart',function(e){
+ e.preventDefault();e.stopPropagation();cerrarInv();
+},{passive:false});
 /* estado y animaciones de las manos */
 var bobT=0,factorVel=0,factorAire=0,tiempoManos=0;
 var golpeT=0,DUR_GOLPE=0.42;
 function golpe(){
  if(golpeT>0)return;
+ if(invAbierta)return;            // con la mochila abierta no se recoge
  golpeT=DUR_GOLPE;
+ recogerCercano();                // FASE 2: si hay un ítem al alcance, se recoge
+}
+function recogerCercano(){
+ var ALC=2.3,mejor=-1,dm=ALC*ALC; // el ítem más cercano dentro del alcance
+ for(var i=0;i<items.length;i++){
+  var it=items[i];
+  if(it.tomado)continue;
+  if(it.tipo==='grande'&&piedraGrandeCargada)continue; // no se puede llevar otra
+  var dx=player.pos.x-it.x,dz=player.pos.z-it.z,d2=dx*dx+dz*dz;
+  if(d2<dm){dm=d2;mejor=i;}
+ }
+ if(mejor<0)return;
+ var it=items[mejor];
+ it.tomado=true;
+ scene.remove(it.obj);
+ if(it.tipo==='grande'){
+  cargarPiedraGrande();
+ }else if(it.tipo==='pequena'){
+  inv.piedraP++;
+  invActualizar();
+ }else{
+  inv.rama++;
+  invActualizar();
+ }
+}
+function cargarPiedraGrande(){
+ if(!protoPGrande)return;
+ var g=new THREE.Group();
+ var roca=protoPGrande.clone();
+ var caja=new THREE.Box3().setFromObject(roca);
+ var tam=caja.getSize(new THREE.Vector3());
+ var esc=0.34/Math.max(tam.x,tam.y,tam.z);   // tamaño de mano, algo mayor que un puño
+ roca.scale.setScalar(esc);
+ var c=caja.getCenter(new THREE.Vector3());
+ roca.position.set(-c.x*esc,-c.y*esc,-c.z*esc);
+ g.add(roca);
+ g.position.set(0,-0.02,-0.06);              // ocupa el lugar de la mano derecha
+ brazoD.clear();                             // el guante derecho se oculta
+ brazoD.add(g);
+ piedraGrandeCargada=true;
+ invActualizar();
 }
 document.addEventListener('mousedown',function(e){
  if(e.button===0&&G_jugando&&bloqueado)golpe();
@@ -333,6 +521,8 @@ window.addEventListener('keydown',function(e){
  var k=e.key.toLowerCase();
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].indexOf(k)>=0)e.preventDefault();
  keys[k]=true;
+ if((k==='e'||k==='i')&&G_jugando&&!esTactil){if(invAbierta)cerrarInv();else abrirInv();}
+ if(k==='escape'&&invAbierta)cerrarInv();
  if(k===' '&&player.onGround&&G_jugando){player.vy=JUMP;player.onGround=false;}
 });
 window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
@@ -349,7 +539,7 @@ document.addEventListener('mousemove',function(e){
 });
 document.addEventListener('pointerlockchange',function(){
  bloqueado=(document.pointerLockElement===renderer.domElement);
- if(!bloqueado&&!esTactil&&G_jugando){
+ if(!bloqueado&&!esTactil&&G_jugando&&!invAbierta){ // si es por la mochila, no mostrar el menú
   document.getElementById('ov').style.display='flex';
  }
 });
@@ -514,6 +704,9 @@ animar();
 window.F0={player:player,estaBloqueado:function(){return bloqueado;},jugando:function(){return G_jugando;}};
 window.F1={manos:manos,golpeando:function(){return golpeT>0;},factorVel:function(){return factorVel;},factorAire:function(){return factorAire;},golpe:golpe,guantesGlb:function(){return manosGlbListas;}};
 window.F2={arboles:function(){return arboles.length;},listos:function(){return arbolesListos;},pinos:function(){return pinosListos;},variantes:function(){return pinosProto;},escena:scene};
+window.F3={items:function(){return items.length;},tomados:function(){var n=0;for(var i=0;i<items.length;i++)if(items[i].tomado)n++;return n;},inv:function(){return inv;},cargada:function(){return piedraGrandeCargada;},abierta:function(){return invAbierta;},abrirInv:abrirInv,cerrarInv:cerrarInv,recoger:recogerCercano,
+debugRecoger:function(){var out=[];for(var i=0;i<items.length;i++){var it=items[i],dx=player.pos.x-it.x,dz=player.pos.z-it.z;out.push({i:i,t:it.tipo,x:+it.x.toFixed(1),z:+it.z.toFixed(1),d:+Math.sqrt(dx*dx+dz*dz).toFixed(2),tomado:it.tomado});}out.sort(function(a,b){return a.d-b.d;});return out;},
+debugPiedras:function(){var out=[];F2.escena.traverse(function(o){if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHexString()==='8b8f94'){var w=new THREE.Vector3();o.getWorldPosition(w);o.geometry.computeBoundingBox();var c=o.geometry.boundingBox.getCenter(new THREE.Vector3());out.push({mundo:[+w.x.toFixed(2),+w.z.toFixed(2)],geoCentroLocal:[+c.x.toExponential(1),+c.z.toExponential(1)],padre:[+o.parent.position.x.toFixed(2),+o.parent.position.z.toFixed(2)]});}});return out;}};
 window.THREE=THREE; // expuesto para el QA automatizado
 </script>
 </body>

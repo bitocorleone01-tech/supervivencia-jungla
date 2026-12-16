@@ -2,9 +2,9 @@
 
 Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido desde cero con **Three.js** (WebGL, sin instalar nada). Se desarrolla **por fases**: cada fase se prueba jugándola antes de añadir la siguiente.
 
-**Estado actual: FASE 1 — manos en primera persona, animadas** ✅ *(la Fase 0 ya está hecha y validada)*
+**Estado actual: FASE 2 — recolección: piedras y ramas + mochila** ✅ *(Fase 0 y 1 ya validadas)*
 
-## 🎮 Qué hay ahora (Fase 0 + Fase 1)
+## 🎮 Qué hay ahora (Fase 0 + 1 + 2)
 
 - Mapa vacío de 400×400 m (plano con textura de hierba generada, cielo y niebla — nada de objetos, a propósito)
 - Personaje en primera persona: cámara a la altura de los ojos (1,7 m)
@@ -20,6 +20,12 @@ Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido des
 - Carga de modelos: `models/manos.glb` vía GLTFLoader (ruta lista para árboles, ítems y fauna)
 - **4 árboles de prueba** (avance Fase 4): modelo `models/arbol_pequeno.glb` plantados cerca del spawn con variación de escala/giro, recoloreados (corteza marrón, hojas verde jungla) y **colisión con el tronco** (no se atraviesan)
 - **10 pinos con texturas** (avance Fase 4): `models/grupo_pinos.glb` trae 5 variantes en un archivo; el código las extrae por nodos, siembra mezcladas con alturas propias (incl. un pino enano), corrige los materiales del archivo (metallic que lavaba las texturas → mate; follaje semitransparente → recorte alfa), aplica tinte verde sobre el dorado original y **colisión con el tronco**. Se excluye la variante que viene modelada "caída"
+- **FASE 2 — ítems recogibles**: piedra grande, piedra pequeña y rama (`models/piedra_grande.glb`, `piedra_pequena.glb`, `rama.glb`) tiradas por el suelo cerca del spawn (2 grandes, 4 pequeñas, 4 ramas)
+- **Recoger con clic/toque** (alcance 2,3 m, el ítem más cercano)
+- **Piedra grande**: se carga en la mano derecha (ocupa su lugar, el guante se oculta) y **no se puede guardar** en la mochila; solo una a la vez
+- **Piedra pequeña y rama**: se guardan en la mochila con contador (la pequeña escala 0,20 m vs 0,55 m de la grande en el suelo)
+- **Mochila 🎒**: botón en pantalla + tecla **E** (PC); panel con botón **✕** para cerrar, contador de ramas y piedras pequeñas, y estado de la piedra grande cargada
+- Limpieza de geometría de la piedra grande (vértices atípicos del archivo que descuadraban su posición)
 
 ## 🕹️ Controles
 
@@ -29,7 +35,8 @@ Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido des
 | Caminar | WASD / flechas | Joystick (mitad izquierda) |
 | Correr | SHIFT | — (luego) |
 | Saltar | ESPACIO | Botón SALTAR |
-| Golpe de prueba | CLIC izquierdo | Toque rápido en la mitad derecha |
+| Golpe / recoger | CLIC izquierdo | Toque rápido en la mitad derecha |
+| Abrir/cerrar mochila | **E** o botón 🎒 | Botón 🎒 |
 | Liberar ratón | ESC | — |
 
 ## ▶️ Probar
@@ -48,8 +55,8 @@ También corre directo en la preview del chat y en GitHub Pages.
 | Fase | Contenido | Estado |
 | --- | --- | --- |
 | 0 | Mapa vacío + personaje FPS (movimiento, cámara, salto) | ✅ |
-| 1 | Manos en primera persona + animaciones + golpe de prueba | ✅ actual |
-| 2 | Primer objeto recogible en el suelo | ⬜ |
+| 1 | Manos en primera persona + animaciones + golpe de prueba | ✅ |
+| 2 | Primer objeto recogible en el suelo (+ mochila básica) | ✅ actual |
 | 3 | Herramientas + animaciones de uso | ⬜ |
 | 4 | Árboles y rocas interactivos (talar/picar) | ⬜ |
 | 5 | Inventario + crafting (hacha, fogata, refugio) | ⬜ |
@@ -68,10 +75,13 @@ https://bitocorleone01-tech.github.io/supervivencia-jungla/
 ## 🗂️ Estructura
 
 ```
-index.html                      ← juego (Fase 1)
+index.html                      ← juego (Fase 2)
 models/manos.glb                ← modelo de mano (Quaternius, CC0)
 models/arbol_pequeno.glb        ← árbol de prueba (3.088 tris)
 models/grupo_pinos.glb          ← grupo con 5 variantes de pino (texturizado)
+models/piedra_grande.glb        ← piedra grande (se carga en la mano)
+models/piedra_pequena.glb       ← piedra pequeña (va a la mochila)
+models/rama.glb                 ← rama (va a la mochila, texturizada)
 libs/three.module.js            ← motor Three.js r159 (módulos ES)
 libs/addons/loaders/GLTFLoader.js        ← cargador de modelos .glb
 libs/addons/utils/BufferGeometryUtils.js ← dependencia del cargador
