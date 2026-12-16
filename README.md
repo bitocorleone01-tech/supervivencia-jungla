@@ -18,6 +18,7 @@ Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido des
 - Soporte táctil básico (joystick + deslizar para mirar + botón de salto)
 - Motor local: `libs/three.module.js` (r159 en módulos ES + GLTFLoader, sin CDNs — funciona offline)
 - Carga de modelos: `models/manos.glb` vía GLTFLoader (ruta lista para árboles, ítems y fauna)
+- **4 árboles de prueba** (avance Fase 4): modelo `models/arbol_pequeno.glb` plantados cerca del spawn con variación de escala/giro, recoloreados (corteza marrón, hojas verde jungla) y **colisión con el tronco** (no se atraviesan)
 
 ## 🕹️ Controles
 
@@ -66,8 +67,9 @@ https://bitocorleone01-tech.github.io/supervivencia-jungla/
 ## 🗂️ Estructura
 
 ```
-index.html                      ← juego (Fase 1) 
+index.html                      ← juego (Fase 1)
 models/manos.glb                ← modelo de mano (Quaternius, CC0)
+models/arbol_pequeno.glb        ← árbol de prueba (3.088 tris)
 libs/three.module.js            ← motor Three.js r159 (módulos ES)
 libs/addons/loaders/GLTFLoader.js        ← cargador de modelos .glb
 libs/addons/utils/BufferGeometryUtils.js ← dependencia del cargador
