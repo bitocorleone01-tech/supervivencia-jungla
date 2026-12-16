@@ -539,9 +539,9 @@ document.getElementById('cerrarInv').addEventListener('click',function(e){
 
 /* ---------- MÚSICA AMBIENTE ESTILO GREEN HELL (Web Audio, sin archivos) ----------
    Todo se sintetiza en vivo y suena en bucle infinito, igual que el terreno:
-   pad cálido de acordes lentos (Am-F-C-G) + melodía tipo flauta pentatónica +
-   percusión grave suave estilo tribal + ambiente de jungla (pájaros, insectos).
-   Arranca al pulsar JUGAR (los navegadores exigen un gesto del usuario). */
+   pad luminoso de acordes mayores (C-G-Am-F) + melodía tipo flauta pentatónica
+   mayor + percusión tribal suave + jungla viva (pájaros con 3 cantos, insectos,
+   brisa). Arranca al pulsar JUGAR (los navegadores exigen un gesto del usuario). */
 var mCtx=null,mMaster=null,mReverb=null,mMusicaOn=true;
 function mReverbCrear(){                    // impulso de reverb: ruido con caída
  var dur=2.6,mues=mCtx.sampleRate,buf=mCtx.createBuffer(2,mues,mCtx.sampleRate);
@@ -562,14 +562,14 @@ function mPad(nota,comienzo,dur){           // una voz del pad: 2 osciladores de
  v.gain.exponentialRampToValueAtTime(0.9,comienzo+2.6);
  v.gain.setValueAtTime(0.9,comienzo+dur-3);
  v.gain.exponentialRampToValueAtTime(0.0001,comienzo+dur);
- var f=mCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=850;f.Q.value=0.4;
- v.connect(f);f.connect(mEnviar(0.05,0.6));
+ var f=mCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=1150;f.Q.value=0.4;
+ v.connect(f);f.connect(mEnviar(0.042,0.6));
  [0,-7].forEach(function(d){
   var o=mCtx.createOscillator();o.type='triangle';o.frequency.value=nota;
   o.detune.value=d;o.connect(v);o.start(comienzo);o.stop(comienzo+dur);
  });
 }
-var mAcordes=[[110,164.81,220,261.63],[87.31,130.81,174.61,220],[130.81,164.81,196,246.94],[98,146.83,196,246.94]]; // Am F C G
+var mAcordes=[[130.81,196,261.63,392],[98,146.83,246.94,293.66],[110,164.81,220,329.63],[87.31,174.61,220,261.63]]; // C G Am F (más luminoso)
 var mPaso=0;
 function mAcordeFondo(){
  var t=mCtx.currentTime+0.05;
@@ -577,21 +577,25 @@ function mAcordeFondo(){
  mPaso++;
  setTimeout(mAcordeFondo,9000);
 }
-function mFlauta(){                          // nota pentatónica con vibrato y reverb
- var t=mCtx.currentTime;
- var notas=[440,523.25,587.33,659.25,783.99];
+function mNotaFlauta(t,f0,vol){              // una nota de flauta con vibrato y reverb
  var o=mCtx.createOscillator();o.type='sine';
- o.frequency.value=notas[Math.floor(Math.random()*notas.length)];
+ o.frequency.value=f0;
  var vib=mCtx.createOscillator();vib.frequency.value=5.2;
  var vg=mCtx.createGain();vg.gain.value=4;vib.connect(vg);vg.connect(o.frequency);
  var env=mCtx.createGain();
  env.gain.setValueAtTime(0.0001,t);
- env.gain.exponentialRampToValueAtTime(0.07,t+0.18);
- env.gain.exponentialRampToValueAtTime(0.05,t+0.9);
+ env.gain.exponentialRampToValueAtTime(vol,t+0.18);
+ env.gain.exponentialRampToValueAtTime(vol*0.72,t+0.9);
  env.gain.exponentialRampToValueAtTime(0.0001,t+1.6);
  env.connect(mEnviar(1,0.8));o.connect(env);
  o.start(t);o.stop(t+1.7);vib.start(t);vib.stop(t+1.7);
- setTimeout(mFlauta,1800+Math.random()*4200);
+}
+function mFlauta(){                          // pentatónica mayor: a veces frases de 2 notas
+ var t=mCtx.currentTime;
+ var notas=[523.25,587.33,659.25,783.99,880];   // C D E G A
+ mNotaFlauta(t,notas[Math.floor(Math.random()*notas.length)],0.07);
+ if(Math.random()<0.4)mNotaFlauta(t+0.5,notas[Math.floor(Math.random()*notas.length)],0.055);
+ setTimeout(mFlauta,2400+Math.random()*4200);
 }
 function mGolpe(){                           // tambor grave suave (log drum)
  var t=mCtx.currentTime;
@@ -600,46 +604,88 @@ function mGolpe(){                           // tambor grave suave (log drum)
  o.frequency.exponentialRampToValueAtTime(48,t+0.28);
  var env=mCtx.createGain();
  env.gain.setValueAtTime(0.0001,t);
- env.gain.exponentialRampToValueAtTime(0.16,t+0.02);
+ env.gain.exponentialRampToValueAtTime(0.10,t+0.02);
  env.gain.exponentialRampToValueAtTime(0.0001,t+0.5);
  env.connect(mEnviar(1,0.25));o.connect(env);
  o.start(t);o.stop(t+0.55);
 }
+function mShaker(){                          // chasquido de semillas: ruido corto y agudo
+ var t=mCtx.currentTime,tam=Math.floor(mCtx.sampleRate*0.12);
+ var buf=mCtx.createBuffer(1,tam,mCtx.sampleRate);
+ var d=buf.getChannelData(0);
+ for(var i=0;i<tam;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/tam,2);
+ var src=mCtx.createBufferSource();src.buffer=buf;
+ var f=mCtx.createBiquadFilter();f.type='highpass';f.frequency.value=7000;
+ var env=mCtx.createGain();env.gain.value=0.05;
+ src.connect(f);f.connect(env);env.connect(mEnviar(1,0.2));
+ src.start(t);
+}
 function mPercusion(){
  if(mMusicaOn){
   mGolpe();
-  if(Math.random()<0.35)setTimeout(mGolpe,320);   // a veces doble golpe tribal
+  if(Math.random()<0.35)setTimeout(mGolpe,320);                    // a veces doble golpe tribal
+  if(Math.random()<0.5)setTimeout(mShaker,300+Math.random()*400);  // shaker ligero
  }
  setTimeout(mPercusion,2400+Math.random()*2600);
 }
-function mPajaro(){                          // gorjeo con barrido de frecuencia y paneo
- var t=mCtx.currentTime;
- var base=1800+Math.random()*1800;
+function mChirp(t0,base,dur,mult,vol){       // un canto: barrido de frecuencia con paneo
  var o=mCtx.createOscillator();o.type='sine';
- o.frequency.setValueAtTime(base,t);
- o.frequency.exponentialRampToValueAtTime(base*(1.4+Math.random()*0.6),t+0.07);
- o.frequency.exponentialRampToValueAtTime(base*0.8,t+0.15);
+ o.frequency.setValueAtTime(base,t0);
+ o.frequency.exponentialRampToValueAtTime(base*mult,t0+dur*0.55);
+ o.frequency.exponentialRampToValueAtTime(base*0.85,t0+dur);
  var env=mCtx.createGain();
- env.gain.setValueAtTime(0.0001,t);
- env.gain.exponentialRampToValueAtTime(0.028,t+0.02);
- env.gain.exponentialRampToValueAtTime(0.0001,t+0.18);
- env.connect(mEnviar(1,0.45));o.connect(env);
+ env.gain.setValueAtTime(0.0001,t0);
+ env.gain.exponentialRampToValueAtTime(vol,t0+0.015);
+ env.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+ var g=mEnviar(1,0.45);
  if(mCtx.createStereoPanner){
   var pan=mCtx.createStereoPanner();pan.pan.value=Math.random()*1.6-0.8;
-  env.disconnect();env.connect(pan);pan.connect(mMaster);
- }
- o.start(t);o.stop(t+0.2);
- setTimeout(mPajaro,1200+Math.random()*3800);
+  env.connect(pan);pan.connect(g);
+ }else env.connect(g);
+ o.connect(env);
+ o.start(t0);o.stop(t0+dur+0.05);
 }
-function mInsectos(){                        // brillo constante de insectos nocturnos
+function mPajaro(){                          // 3 cantos: gorjeo, trino y silbido doble
+ var t=mCtx.currentTime+0.02;
+ var tipo=Math.floor(Math.random()*3);
+ if(tipo===0){
+  mChirp(t,1800+Math.random()*1800,0.18,1.6,0.032);           // gorjeo rápido sube-baja
+ }else if(tipo===1){
+  var b=2200+Math.random()*900;
+  for(var i=0;i<3;i++)mChirp(t+i*0.09,b,0.07,1.15,0.026);      // trino: 3 golpecitos
+ }else{
+  var b2=2400+Math.random()*700;
+  mChirp(t,b2,0.14,0.8,0.03);                                  // silbido doble descendente
+  mChirp(t+0.24,b2*0.92,0.12,0.75,0.026);
+ }
+ setTimeout(mPajaro,500+Math.random()*2200);   // jungla real: pájaros casi constantes
+}
+function mCapaInsectos(freq,amHz,baseVol,amVol){   // capa de insectos: ruido afinado con vaivén
  var tam=mCtx.sampleRate*2,buf=mCtx.createBuffer(1,tam,mCtx.sampleRate);
  var d=buf.getChannelData(0);
  for(var i=0;i<tam;i++)d[i]=Math.random()*2-1;
  var src=mCtx.createBufferSource();src.buffer=buf;src.loop=true;
- var f=mCtx.createBiquadFilter();f.type='bandpass';f.frequency.value=6800;f.Q.value=9;
- var base=mCtx.createGain();base.gain.value=0.012;
- var am=mCtx.createOscillator();am.frequency.value=0.9;
- var ag=mCtx.createGain();ag.gain.value=0.006;
+ var f=mCtx.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=9;
+ var base=mCtx.createGain();base.gain.value=baseVol;
+ var am=mCtx.createOscillator();am.frequency.value=amHz;
+ var ag=mCtx.createGain();ag.gain.value=amVol;
+ am.connect(ag);ag.connect(base.gain);
+ src.connect(f);f.connect(base);base.connect(mMaster);
+ src.start();am.start();
+}
+function mInsectos(){                        // dos capas: agudos constantes + tono medio lejano
+ mCapaInsectos(6800,0.9,0.012,0.006);
+ mCapaInsectos(4200,0.45,0.008,0.005);
+}
+function mViento(){                          // brisa: ruido grave que va y viene muy despacio
+ var tam=mCtx.sampleRate*3,buf=mCtx.createBuffer(1,tam,mCtx.sampleRate);
+ var d=buf.getChannelData(0);
+ for(var i=0;i<tam;i++)d[i]=Math.random()*2-1;
+ var src=mCtx.createBufferSource();src.buffer=buf;src.loop=true;
+ var f=mCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=480;
+ var base=mCtx.createGain();base.gain.value=0.02;
+ var am=mCtx.createOscillator();am.frequency.value=0.13;
+ var ag=mCtx.createGain();ag.gain.value=0.012;
  am.connect(ag);ag.connect(base.gain);
  src.connect(f);f.connect(base);base.connect(mMaster);
  src.start();am.start();
@@ -651,6 +697,7 @@ function musicaIniciar(){
  mMaster.gain.value=mMusicaOn?0.85:0.0001;
  mMaster.connect(mCtx.destination);
  mReverb=mReverbCrear();mReverb.connect(mMaster);
+ mViento();
  mInsectos();
  setTimeout(mAcordeFondo,60);
  setTimeout(mFlauta,2600);

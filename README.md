@@ -31,11 +31,11 @@ Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido des
 - **Piedra pequeña y rama**: se guardan en la mochila con contador (la pequeña escala 0,20 m vs 0,55 m de la grande en el suelo)
 - **Mochila 🎒**: botón en pantalla + tecla **E** (PC); panel con botón **✕** para cerrar, contador de ramas y piedras pequeñas, y estado de la piedra grande cargada
 - Limpieza de geometría de la piedra grande (vértices atípicos del archivo que descuadraban su posición)
-- **MÚSICA AMBIENTE ESTILO GREEN HELL** — sintetizada en vivo con Web Audio API, **sin archivos de audio** (cero descargas, funciona offline, bucle infinito):
-  - Pad cálido de acordes lentos (Am-F-C-G) con filtro suave y reverb propia
-  - Melodía tipo flauta pentatónica con vibrato, notas aleatorias cada 2-6 s
-  - Percusión grave suave estilo tribal (a veces doble golpe)
-  - Ambiente de jungla: gorjeos de pájaros con paneo estéreo aleatorio + brillo de insectos de fondo
+- **MÚSICA AMBIENTE ESTILO GREEN HELL** — alegre y natural, sintetizada en vivo con Web Audio API, **sin archivos de audio** (cero descargas, funciona offline, bucle infinito):
+  - Pad luminoso de acordes mayores (C-G-Am-F) con filtro claro y reverb propia
+  - Flauta pentatónica mayor (C-D-E-G-A) con vibrato; a veces frases de 2 notas
+  - Percusión tribal suave: tambor grave + shaker de semillas
+  - Jungla viva realista: pájaros casi constantes con 3 cantos distintos (gorjeo, trino, silbido doble) que rotan por el estéreo, 2 capas de insectos y brisa lenta de fondo
   - Botón 🔊 en pantalla (móvil) y tecla **M** (PC); arranca al pulsar JUGAR (los navegadores exigen un gesto)
 
 ## 🕹️ Controles
