@@ -10,13 +10,14 @@ Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido des
 - Personaje en primera persona: cámara a la altura de los ojos (1,7 m)
 - Caminar (WASD), correr (SHIFT), saltar (ESPACIO) con gravedad y aterrizaje
 - Mirar con el ratón (pointer lock) y límites del mapa
-- **Manos/brazos low-poly en vista** (con reloj en la muñeca izquierda), anclados a la cámara
+- **Manos modelo 3D real** ("Glove" de Quaternius, CC0): mano abierta low-poly con dedos, espejada izq/der, anclada a la cámara — con fallback a manos primitivas si el modelo no carga
 - **Animaciones procedurales**: vaivén al caminar, más amplio al correr, brazos reaccionan al saltar, respiración al estar quieto
 - **Balanceo de cámara al andar** y apertura sutil del FOV al correr
 - **Golpe de prueba** (CLIC izq. en PC / toque rápido en móvil) — base para las animaciones de herramientas
 - HUD de pruebas: posición (x, z, y) y FPS para validar físicas
 - Soporte táctil básico (joystick + deslizar para mirar + botón de salto)
-- Motor local: `libs/three.min.js` (r159, sin CDNs — funciona offline)
+- Motor local: `libs/three.module.js` (r159 en módulos ES + GLTFLoader, sin CDNs — funciona offline)
+- Carga de modelos: `models/manos.glb` vía GLTFLoader (ruta lista para árboles, ítems y fauna)
 
 ## 🕹️ Controles
 
@@ -31,12 +32,14 @@ Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido des
 
 ## ▶️ Probar
 
-Abrir `index.html` en el navegador (funciona con doble clic / `file://`) o:
+Requiere servir por HTTP (módulos ES: `importmap` no funciona con doble clic en `file://`):
 
 ```bash
 python3 -m http.server 8000
 # http://localhost:8000
 ```
+
+También corre directo en la preview del chat y en GitHub Pages.
 
 ## 🗺️ Plan de fases
 
@@ -56,11 +59,18 @@ python3 -m http.server 8000
 
 https://bitocorleone01-tech.github.io/supervivencia-jungla/
 
+## 🙏 Créditos
+
+- Modelo de mano: **"Glove" por Quaternius** — licencia CC0 (uso libre, incluso comercial). Fuente: poly.pizza / quaternius.com
+
 ## 🗂️ Estructura
 
 ```
-index.html           ← juego (Fase 1) autocontenido
-libs/three.min.js    ← motor Three.js r159 local
-screenshots/         ← capturas de cada fase
+index.html                      ← juego (Fase 1) 
+models/manos.glb                ← modelo de mano (Quaternius, CC0)
+libs/three.module.js            ← motor Three.js r159 (módulos ES)
+libs/addons/loaders/GLTFLoader.js        ← cargador de modelos .glb
+libs/addons/utils/BufferGeometryUtils.js ← dependencia del cargador
+screenshots/                    ← capturas de cada fase
 README.md
 ```

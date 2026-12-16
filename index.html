@@ -68,12 +68,21 @@
     <div class="nota">Fase 1: manos visibles con animaciones de caminar, correr, saltar y golpe de prueba (base para las herramientas de las próximas fases).</div>
   </div>
 </div>
-<script src="libs/three.min.js"></script>
-<script>
-'use strict';
+<script type="importmap">
+{
+  "imports": {
+    "three": "./libs/three.module.js",
+    "three/addons/": "./libs/addons/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 /* ============================================================
    SELVA 3D — FASE 1
    Manos en primera persona (animadas) + mapa vacío + personaje
+   Manos: modelo GLB "Glove" by Quaternius (CC0) + fallback primitivo
    Próximas fases: objetos → herramientas → recursos → crafting…
    ============================================================ */
 var EYE=1.7, GRAV=-22, JUMP=8.2, WALK=4.6, RUN=7.6, BOUND=190, LIMITE_MAPA=400;
@@ -160,6 +169,33 @@ brazoI.position.set(baseI.x,baseI.y,baseI.z);
 brazoI.rotation.set(baseI.rx,baseI.ry,baseI.rz);
 brazoD.position.set(baseD.x,baseD.y,baseD.z);
 brazoD.rotation.set(baseD.rx,baseD.ry,baseD.rz);
+/* modelo GLB del guante — "Glove" by Quaternius (licencia CC0) —
+   si el archivo no carga, se mantienen las manos primitivas de arriba */
+var manosGlbListas=false;
+new GLTFLoader().load('models/manos.glb',function(gltf){
+ var proto=gltf.scene;
+ var caja=new THREE.Box3().setFromObject(proto);
+ var tam=caja.getSize(new THREE.Vector3());
+ var centro=caja.getCenter(new THREE.Vector3());
+ var esc=0.16/Math.max(tam.x,tam.y,tam.z);           // tamaño normalizado
+ var matGuante=new THREE.MeshStandardMaterial({color:0x8a5a38,roughness:0.9,metalness:0,side:THREE.DoubleSide});
+ proto.traverse(function(o){if(o.isMesh){o.material=matGuante;}});
+ [-1,1].forEach(function(lado){
+  var env=new THREE.Group();
+  var guante=proto.clone();
+  guante.scale.set(esc*(lado>0?-1:1),esc,esc);     // derecha espejada
+  guante.position.set(-centro.x*esc,-centro.y*esc,-centro.z*esc);
+  guante.position.z+=0.02;
+  guante.rotation.y=Math.PI;                        // dedos hacia el frente
+  env.add(guante);
+  var w=(lado<0?brazoI:brazoD);
+  w.clear();
+  w.add(env);
+ });
+ manosGlbListas=true;
+},undefined,function(){
+ console.warn('models/manos.glb no cargó — se mantienen las manos primitivas');
+});
 /* estado y animaciones de las manos */
 var bobT=0,factorVel=0,factorAire=0,tiempoManos=0;
 var golpeT=0,DUR_GOLPE=0.42;
@@ -185,10 +221,11 @@ function manosAnimar(dt){
  brazoI.position.y=baseI.y+swingY*0.65+respiracion-factorAire*0.06;
  brazoI.rotation.x=baseI.rx+swing*0.5-factorAire*0.28-ext*0.15;
  brazoI.rotation.z=baseI.rz+swing*0.14;
- // brazo derecho (el golpe sale del derecho)
- brazoD.position.z=baseD.z-ext*0.24;
+ // brazo derecho (el golpe sale del derecho: jab directo con leve giro al centro)
+ brazoD.position.z=baseD.z-ext*0.32;
  brazoD.position.y=baseD.y+swingY+respiracion-factorAire*0.06-ext*0.05;
- brazoD.rotation.x=baseD.rx-swing*0.5-factorAire*0.38-ext*0.95;
+ brazoD.rotation.x=baseD.rx-swing*0.5-factorAire*0.38-ext*0.30;
+ brazoD.rotation.y=baseD.ry-ext*0.12;
  brazoD.rotation.z=baseD.rz-swing*0.14;
 }
 
@@ -375,7 +412,7 @@ camera.rotation.y=0;
 animar();
 /* API de depuración para QA automatizado */
 window.F0={player:player,estaBloqueado:function(){return bloqueado;},jugando:function(){return G_jugando;}};
-window.F1={manos:manos,golpeando:function(){return golpeT>0;},factorVel:function(){return factorVel;},factorAire:function(){return factorAire;},golpe:golpe};
+window.F1={manos:manos,golpeando:function(){return golpeT>0;},factorVel:function(){return factorVel;},factorAire:function(){return factorAire;},golpe:golpe,guantesGlb:function(){return manosGlbListas;}};
 </script>
 </body>
 </html>
