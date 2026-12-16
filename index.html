@@ -286,7 +286,7 @@ var arboles=[],arbolesListos=false;
 new GLTFLoader().load('models/arbol_pequeno.glb',function(gltf){
  var proto=gltf.scene;
  var caja0=new THREE.Box3().setFromObject(proto);
- var esc=4.5/Math.max(0.001,caja0.getSize(new THREE.Vector3()).y); // altura ≈ 4,5 m
+ var esc=9/Math.max(0.001,caja0.getSize(new THREE.Vector3()).y); // altura ≈ 9 m (×2: tamaño realista junto al jugador)
  var matCorteza=new THREE.MeshStandardMaterial({color:0x6b4a2f,roughness:0.95,metalness:0});
  var matHojas=new THREE.MeshStandardMaterial({color:0x3e7a2e,roughness:0.95,metalness:0,side:THREE.DoubleSide});
  proto.traverse(function(o){
@@ -309,7 +309,7 @@ new GLTFLoader().load('models/arbol_pequeno.glb',function(gltf){
   inst.rotation.y=d.ry;
   anclarSuelo(inst,d.x,d.z);                    // base apoyada sobre el relieve
   scene.add(inst);
-  arboles.push({x:d.x,z:d.z,r:0.55});           // radio de colisión del tronco
+  arboles.push({x:d.x,z:d.z,r:1.1});           // radio de colisión del tronco (×2)
  });
  arbolesListos=true;
 },undefined,function(){
@@ -358,19 +358,19 @@ new GLTFLoader().load('models/grupo_pinos.glb',function(gltf){
   {p:0,x:70, z:-15,v:1.05,ry:3.7},{p:2,x:15, z:-78,v:1.00,ry:1.1},  // laderas de montaña
   {p:3,x:-75,z:20, v:1.10,ry:2.4},{p:4,x:60, z:55, v:0.95,ry:5.0}
  ];
- var alturas=[5.5,0,3.5,5.5,6.0]; // PineTree_3 es enano: altura propia
+ var alturas=[11,0,7,11,12]; // ×2 para tamaño realista — PineTree_3 es enano: altura propia
  datos.forEach(function(d){
   var base=pinosProto[d.p%pinosProto.length];
   if(!base)return;
   var inst=new THREE.Group();       // envoltorio para no perder la escala original
   inst.add(base.clone());
   var b0=new THREE.Box3().setFromObject(inst);
-  var esc=((alturas[d.p]||5.5)/Math.max(0.001,b0.getSize(new THREE.Vector3()).y))*d.v;
+  var esc=((alturas[d.p]||11)/Math.max(0.001,b0.getSize(new THREE.Vector3()).y))*d.v;
   inst.scale.setScalar(esc);
   inst.rotation.y=d.ry;
   anclarSuelo(inst,d.x,d.z);        // base apoyada sobre el relieve
   scene.add(inst);
-  arboles.push({x:d.x,z:d.z,r:0.6});            // colisión del tronco
+  arboles.push({x:d.x,z:d.z,r:1.2});            // colisión del tronco (radio escala ×2)
  });
  pinosListos=true;
 },undefined,function(){
