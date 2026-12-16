@@ -376,6 +376,40 @@ new GLTFLoader().load('models/grupo_pinos.glb',function(gltf){
 },undefined,function(){
  console.warn('models/grupo_pinos.glb no cargó — sin pinos');
 });
+/* ---------- ÁRBOL GIGANTE DE BRASIL (modelo subido por el jugador) ----------
+   El árbol más grande del mapa: 15-18 m de alto con una copa de ~15 m de ancho.
+   Trae sus propios colores (hojas verde jungla, tronco marrón) y es muy liviano
+   (932 tris) — solo se fuerza el acabado mate y se planta anclado al relieve. */
+var brasilListos=false;
+new GLTFLoader().load('models/arbol_brasil.glb',function(gltf){
+ var proto=gltf.scene;
+ var caja0=new THREE.Box3().setFromObject(proto);
+ proto.traverse(function(o){
+  if(o.isMesh&&o.material){
+   o.material.metalness=0;
+   o.material.roughness=0.95;
+   var c=o.material.color;
+   if(c&&c.g>c.r)c.side=THREE.DoubleSide;   // hojas visibles también desde abajo
+  }
+ });
+ var datos=[   // 6 ejemplares repartidos por el valle; el último se ve desde el spawn
+  {x:0,  z:-45,v:1.00,ry:0.3},{x:-45,z:-28,v:1.05,ry:2.1},
+  {x:30, z:10, v:0.95,ry:4.0},{x:-20,z:-60,v:1.10,ry:5.2},
+  {x:55, z:-25,v:1.00,ry:1.4},{x:-35,z:-5, v:1.15,ry:3.3}
+ ];
+ datos.forEach(function(d){
+  var inst=proto.clone();
+  var esc=(16/Math.max(0.001,caja0.getSize(new THREE.Vector3()).y))*d.v; // altura 15-18 m
+  inst.scale.setScalar(esc);
+  inst.rotation.y=d.ry;
+  anclarSuelo(inst,d.x,d.z);        // base apoyada sobre el relieve
+  scene.add(inst);
+  arboles.push({x:d.x,z:d.z,r:1.5});            // tronco grueso: colisión proporcional
+ });
+ brasilListos=true;
+},undefined,function(){
+ console.warn('models/arbol_brasil.glb no cargó — sin árboles gigantes');
+});
 /* ---------- FASE 2: ítems recogibles ----------
    Piedra grande, piedra pequeña y rama, tiradas por el suelo.
    La grande se lleva CARGADA en la mano derecha (no va a la mochila);

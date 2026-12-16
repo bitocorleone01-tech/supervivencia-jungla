@@ -22,6 +22,7 @@ Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido des
 - **Color por vértice según altura y pendiente**: hierba de jungla con manchas en el valle, banda de tierra y **roca gris en las laderas empinadas**; neblina selvática verde-gris que funde las montañas con el cielo
 - **Física sobre el relieve**: el jugador camina sobre la altura real del terreno (muestreo bilineal), sube pendientes de hasta 45°, **desliza por las laderas** cuando el paso está bloqueado y queda pegado al suelo al bajar; las montañas actúan de muro natural (sin salirse del mapa)
 - **Jungla densificada y anclada al relieve**: 10 árboles (≈9 m) y 22 pinos (7-12 m, 4 de ellos en las laderas de las montañas) — escala ×2 para tamaño realista junto al jugador; colisión de tronco acorde (radio 1,1-1,2 m); árboles, piedras y ramas se apoyan sobre la altura real del terreno
+- **ÁRBOL GIGANTE DE BRASIL** (modelo subido por el usuario, `models/arbol_brasil.glb`): **6 ejemplares de 15-18 m — los más grandes del mapa** — con copa de ~15 m de ancho; uno se ve desde el spawn. Trae sus propios colores (hojas verde jungla, tronco marrón) y es muy liviano (932 tris); solo se fuerza acabado mate, hojas de doble cara y colisión de tronco proporcional (radio 1,5 m)
 - **4 árboles de prueba** (avance Fase 4): modelo `models/arbol_pequeno.glb` plantados cerca del spawn con variación de escala/giro, recoloreados (corteza marrón, hojas verde jungla) y **colisión con el tronco** (no se atraviesan)
 - **10 pinos con texturas** (avance Fase 4): `models/grupo_pinos.glb` trae 5 variantes en un archivo; el código las extrae por nodos, siembra mezcladas con alturas propias (incl. un pino enano), corrige los materiales del archivo (metallic que lavaba las texturas → mate; follaje semitransparente → recorte alfa), aplica tinte verde sobre el dorado original y **colisión con el tronco**. Se excluye la variante que viene modelada "caída"
 - **FASE 2 — ítems recogibles**: piedra grande, piedra pequeña y rama (`models/piedra_grande.glb`, `piedra_pequena.glb`, `rama.glb`) tiradas por el suelo cerca del spawn (2 grandes, 4 pequeñas, 4 ramas)
@@ -84,6 +85,7 @@ index.html                      ← juego (terreno Green Hell + recolección)
 models/manos.glb                ← modelo de mano (Quaternius, CC0)
 models/arbol_pequeno.glb        ← árbol de prueba (3.088 tris)
 models/grupo_pinos.glb          ← grupo con 5 variantes de pino (texturizado)
+models/arbol_brasil.glb          ← árbol gigante de Brasil (subido por el usuario; 932 tris)
 models/piedra_grande.glb        ← piedra grande (se carga en la mano)
 models/piedra_pequena.glb       ← piedra pequeña (va a la mochila)
 models/rama.glb                 ← rama (va a la mochila, texturizada)
