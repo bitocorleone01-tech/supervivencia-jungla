@@ -39,6 +39,22 @@
   #bMoch:active{transform:scale(.96);}
   #bMus{position:fixed;right:20px;bottom:calc(176px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;background:rgba(20,40,20,.55);border:2px solid rgba(140,200,120,.5);color:#dff0d0;font-size:24px;pointer-events:auto;z-index:25;cursor:pointer;font-family:inherit;}
   #bMus:active{transform:scale(.96);}
+  /* Crafteo (FASE 3.1) */
+  .filaInv{cursor:pointer;}
+  .filaInv:hover{background:rgba(90,130,60,.25);}
+  .accionesInv{display:none;gap:6px;margin:-2px 0 4px;}
+  .btnAcc{flex:1;background:rgba(40,70,28,.8);border:1px solid #6f9a4a;color:#e2f0d4;border-radius:8px;font-size:12px;padding:6px 4px;cursor:pointer;font-family:inherit;letter-spacing:.5px;}
+  .btnAcc:active{transform:scale(.96);}
+  #crafteo{position:fixed;right:20px;top:44%;transform:translateY(-50%);z-index:24;display:none;flex-direction:column;gap:8px;width:172px;background:repeating-linear-gradient(90deg,rgba(96,66,36,.94) 0 14px,rgba(84,57,30,.94) 14px 26px);border:3px solid #5c3d22;border-radius:12px;padding:12px;box-shadow:0 10px 40px rgba(0,0,0,.55),inset 0 0 18px rgba(0,0,0,.35);color:#e8d9b8;pointer-events:auto;}
+  .crTitulo{font-size:13px;font-weight:bold;letter-spacing:2px;color:#f0dfae;text-align:center;}
+  #crMesa{background:rgba(30,20,10,.55);border:2px solid #7a5a38;border-radius:8px;height:124px;position:relative;overflow:hidden;box-shadow:inset 0 3px 12px rgba(0,0,0,.5);}
+  #crSlot{position:absolute;inset:0;}
+  .crItem{position:absolute;bottom:0;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;transform:translateX(-50%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));}
+  .crItem.cae{animation:caerItem .38s cubic-bezier(.3,.7,.4,1.25);}
+  @keyframes caerItem{from{transform:translateX(-50%) translateY(-54px);opacity:.15;}to{transform:translateX(-50%) translateY(0);opacity:1;}}
+  #bCraftear{background:linear-gradient(180deg,#8a6a3a,#5c3d22);border:2px solid #a8845a;color:#f5e6c4;font-weight:bold;letter-spacing:1.5px;border-radius:10px;padding:9px 6px;font-size:13px;cursor:pointer;font-family:inherit;}
+  #bCraftear:active{transform:scale(.97);}
+  #crMsg{font-size:11.5px;line-height:1.35;text-align:center;min-height:15px;}
   #inv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:26;display:none;flex-direction:column;gap:10px;background:rgba(10,25,10,.94);border:2px solid #4a7a3a;border-radius:16px;padding:18px 18px 14px;width:min(320px,92vw);color:#dfeadb;pointer-events:auto;box-shadow:0 12px 50px rgba(0,0,0,.6);}
   #inv h2{font-size:18px;color:#e8c860;letter-spacing:1px;margin:0 0 4px;}
   #cerrarInv{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid #4a7a3a;color:#e8f0d8;font-size:15px;cursor:pointer;}
@@ -69,10 +85,20 @@
 <div id="inv">
   <button id="cerrarInv" title="Cerrar">✕</button>
   <h2>🎒 MOCHILA</h2>
-  <div class="filaInv"><span class="emojiInv">🪵</span><span class="nomInv">Rama</span><span class="cantInv" id="invRama">× 0</span></div>
-  <div class="filaInv"><span class="emojiInv">🪨</span><span class="nomInv">Piedra pequeña</span><span class="cantInv" id="invPP">× 0</span></div>
+  <div class="filaInv" id="fRama"><span class="emojiInv">🪵</span><span class="nomInv">Rama</span><span class="cantInv" id="invRama">× 0</span></div>
+  <div class="accionesInv" id="accRama"><button class="btnAcc" data-acc="usar">Usar</button><button class="btnAcc" data-acc="agregar">Agregar</button><button class="btnAcc" data-acc="soltar">Soltar</button></div>
+  <div class="filaInv" id="fPP"><span class="emojiInv">🪨</span><span class="nomInv">Piedra pequeña</span><span class="cantInv" id="invPP">× 0</span></div>
+  <div class="accionesInv" id="accPP"><button class="btnAcc" data-acc="usar">Usar</button><button class="btnAcc" data-acc="agregar">Agregar</button><button class="btnAcc" data-acc="soltar">Soltar</button></div>
+  <div class="filaInv" id="fHacha" style="display:none"><span class="emojiInv">🪓</span><span class="nomInv">Hacha de piedra</span><span class="cantInv" id="invHachaCant">× 0</span></div>
+  <div class="accionesInv" id="accHacha"><button class="btnAcc" data-acc="usar">Usar</button><button class="btnAcc" data-acc="soltar">Soltar</button></div>
   <div class="filaInv" id="invPG" style="display:none"><span class="emojiInv">🪨</span><span class="nomInv">Piedra grande</span><span class="cantInv">en la mano</span></div>
-  <div class="notaInv">La piedra grande no cabe en la mochila: se lleva cargando en la mano derecha.</div>
+  <div class="notaInv">Tocá un ítem para USAR, AGREGAR al espacio de crafteo o SOLTAR. Con 1 piedra pequeña + 1 rama y CRAFTEAR hacés 🪓 un hacha de piedra. Clic sobre un ítem del espacio lo devuelve a la mochila.</div>
+</div>
+<div id="crafteo">
+  <div class="crTitulo">⚒ CRAFTEO</div>
+  <div id="crMesa"><div id="crSlot"></div></div>
+  <button id="bCraftear">⚒ CRAFTEAR</button>
+  <div id="crMsg"></div>
 </div>
 <div id="ov">
   <div class="panel">
@@ -257,7 +283,7 @@ brazoD.position.set(baseD.x,baseD.y,baseD.z);
 brazoD.rotation.set(baseD.rx,baseD.ry,baseD.rz);
 /* modelo GLB del guante — "Glove" by Quaternius (licencia CC0) —
    si el archivo no carga, se mantienen las manos primitivas de arriba */
-var manosGlbListas=false;
+var manosGlbListas=false,guanteD=null;   // env del guante derecho guardado para restaurarlo al quitar el hacha
 new GLTFLoader().load('models/manos.glb',function(gltf){
  var proto=gltf.scene;
  var caja=new THREE.Box3().setFromObject(proto);
@@ -277,6 +303,7 @@ new GLTFLoader().load('models/manos.glb',function(gltf){
   var w=(lado<0?brazoI:brazoD);
   w.clear();
   w.add(env);
+  if(lado>0)guanteD=env;      // se guarda para restaurarlo al quitar el hacha
  });
  manosGlbListas=true;
 },undefined,function(){
@@ -417,9 +444,10 @@ new GLTFLoader().load('models/arbol_brasil.glb',function(gltf){
    Piedra grande, piedra pequeña y rama, tiradas por el suelo.
    La grande se lleva CARGADA en la mano derecha (no va a la mochila);
    la pequeña y las ramas se guardan en la mochila 🎒. */
-var items=[],inv={rama:0,piedraP:0};
+var items=[],inv={rama:0,piedraP:0,hacha:0};
 var invAbierta=false,piedraGrandeCargada=false;
-var protoPGrande=null,protoPPeq=null,protoRama=null;
+var protoPGrande=null,protoPPeq=null,protoRama=null,protoHacha=null;
+var escPPeq=0.2,escRama=1.3,escHacha=0.42;   // escalas guardadas para poder soltar ítems al mundo
 function anclarSuelo(inst,x,z){       // centra XZ y apoya la base sobre el relieve
  var b=new THREE.Box3().setFromObject(inst);
  var y=alturaTerreno(x,z);
@@ -473,6 +501,7 @@ new GLTFLoader().load('models/piedra_pequena.glb',function(gltf){
  var matPiedraP=new THREE.MeshStandardMaterial({color:0x9aa0a5,roughness:0.95,metalness:0});
  proto.traverse(function(o){if(o.isMesh)o.material=matPiedraP;});
  protoPPeq=proto;
+ escPPeq=esc;
  [{x:-3,z:6,ry:1.1},{x:7,z:-5,ry:0.4},{x:2,z:-9,ry:2.2},{x:-8,z:2,ry:3.6}].forEach(function(d){
   var inst=proto.clone();
   inst.scale.setScalar(esc);
@@ -495,6 +524,7 @@ new GLTFLoader().load('models/rama.glb',function(gltf){
   }
  });
  protoRama=proto;
+ escRama=esc;
  var caja0=new THREE.Box3().setFromObject(proto);
  var esc=1.3/Math.max(0.001,Math.max(caja0.getSize(new THREE.Vector3()).x,caja0.getSize(new THREE.Vector3()).z)); // largo ≈1,3 m
  [{x:5,z:7,ry:0.9},{x:-4,z:-7,ry:2.5},{x:9,z:4,ry:4.2},{x:0,z:-13,ry:1.7}].forEach(function(d){
@@ -506,12 +536,27 @@ new GLTFLoader().load('models/rama.glb',function(gltf){
   items.push({tipo:'rama',x:d.x,z:d.z,obj:inst,tomado:false});
  });
 },undefined,function(){console.warn('models/rama.glb no cargó');});
+new GLTFLoader().load('models/hacha_piedra.glb',function(gltf){
+ var proto=gltf.scene;                     // trae textura propia (atlas PNG)
+ var caja0=new THREE.Box3().setFromObject(proto);
+ var tam0=caja0.getSize(new THREE.Vector3());
+ escHacha=0.42/Math.max(0.001,Math.max(tam0.x,tam0.y,tam0.z));   // hacha de mano ≈ 42 cm
+ proto.traverse(function(o){
+  if(o.isMesh&&o.material){
+   o.material.metalness=0.05;              // el metallic 0.4 del archivo lavaba la textura
+   o.material.roughness=0.85;
+  }
+ });
+ protoHacha=proto;
+},undefined,function(){console.warn('models/hacha_piedra.glb no cargó');});
 /* mochila: abrir/cerrar y actualizar contadores */
 var elInv=document.getElementById('inv'),elInvRama=document.getElementById('invRama'),elInvPP=document.getElementById('invPP'),elInvPG=document.getElementById('invPG');
 function invActualizar(){
  elInvRama.textContent='× '+inv.rama;
  elInvPP.textContent='× '+inv.piedraP;
  elInvPG.style.display=piedraGrandeCargada?'flex':'none';
+ elInvHachaCant.textContent=hachaEquipada?'en la mano':'× '+(inv.hacha||0);
+ elInvHacha.style.display=(hachaEquipada||(inv.hacha||0)>0)?'flex':'none';
 }
 function abrirInv(){
  if(!G_jugando)return;
@@ -861,6 +906,284 @@ function recogerSonar(esRama){           // agarrar un ítem con las manos
  }
  sfxRecogidos++;
 }
+/* ---------- CRAFTEO (FASE 3.1) ----------
+   Espacio de crafteo rústico a la derecha: se agregan piedras y ramas desde la
+   mochila (botón AGREGAR de cada ítem) y se apilan una sobre otra con caída
+   realista. CRAFTEAR con 1 piedra pequeña + 1 rama → hacha de piedra (queda en
+   la mochila; con USAR se equipa en la mano derecha, como la piedra grande).
+   Receta incorrecta → "No hay receta". Clic sobre un ítem del espacio lo
+   devuelve a la mochila. Sin mecánicas de talar por ahora. */
+var crafteoSlot=[];                        // 'piedra' | 'rama' en el orden apilado
+var hachaEquipada=false;
+var sfxCrafteos=0,sfxFallos=0,sfxSoltados=0;
+var SVG_PIEDRA='<svg viewBox="0 0 46 30" width="46" height="30"><polygon points="4,24 12,10 26,6 40,16 42,26 8,28" fill="#9aa0a5" stroke="#6d7276" stroke-width="1.5"/><polygon points="14,14 26,10 34,18 20,20" fill="#b8bec2" opacity="0.8"/></svg>';
+var SVG_RAMA='<svg viewBox="0 0 76 16" width="76" height="16"><rect x="2" y="6" width="72" height="5" rx="2.5" fill="#7a5230" stroke="#5c3d22" stroke-width="1"/><line x1="18" y1="6" x2="21" y2="11" stroke="#5c3d22" stroke-width="1.2"/><line x1="44" y1="6" x2="47" y2="11" stroke="#5c3d22" stroke-width="1.2"/><rect x="30" y="1" width="3" height="6" rx="1" fill="#5c3d22"/></svg>';
+var elCrafteo=document.getElementById('crafteo'),elCrSlot=document.getElementById('crSlot'),elCrMsg=document.getElementById('crMsg');
+var elAccRama=document.getElementById('accRama'),elAccPP=document.getElementById('accPP'),elAccHacha=document.getElementById('accHacha');
+var elInvHacha=document.getElementById('fHacha'),elInvHachaCant=document.getElementById('invHachaCant');
+var crMsgTimer=null;
+function crMensaje(txt,ok){
+ elCrMsg.textContent=txt;
+ elCrMsg.style.color=ok?'#bfe8a0':'#f0b8a0';
+ elCrafteo.style.display='flex';
+ clearTimeout(crMsgTimer);
+ crMsgTimer=setTimeout(function(){
+  elCrMsg.textContent='';
+  if(crafteoSlot.length===0)elCrafteo.style.display='none';
+ },4000);
+}
+function pintarCrafteo(){
+ elCrSlot.innerHTML='';
+ crafteoSlot.forEach(function(t,i){
+  var d=document.createElement('div');
+  d.className='crItem'+(i===crafteoSlot.length-1?' cae':'');
+  d.innerHTML=(t==='piedra')?SVG_PIEDRA:SVG_RAMA;
+  d.title='Clic para devolver a la mochila';
+  d.style.left='calc(50% + '+((Math.random()*16-8)).toFixed(0)+'px)';
+  d.style.bottom=(4+i*17)+'px';
+  d.querySelector('svg').style.transform='rotate('+((Math.random()*24-12)).toFixed(1)+'deg)';
+  d.addEventListener('click',function(e){
+   e.stopPropagation();
+   if(t==='piedra')inv.piedraP++;else inv.rama++;
+   crafteoSlot.splice(i,1);
+   invActualizar();pintarCrafteo();
+   slotSonar(t==='rama');
+   crMensaje('Devuelto a la mochila 🎒',true);
+  });
+  elCrSlot.appendChild(d);
+ });
+ if(crafteoSlot.length>0)elCrafteo.style.display='flex';
+}
+function slotSonar(esRama){               // al colocar o devolver un ítem del espacio
+ if(!mSfx)return;
+ var t=mCtx.currentTime;
+ var src=sfxRuido(0.05);
+ var f=mCtx.createBiquadFilter();f.type='bandpass';
+ f.frequency.value=esRama?(800+Math.random()*150):(2600+Math.random()*500);
+ f.Q.value=esRama?2.5:3;
+ var env=mCtx.createGain();
+ env.gain.setValueAtTime(0.0001,t);
+ env.gain.exponentialRampToValueAtTime(0.18,t+0.008);
+ env.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+ src.connect(f);f.connect(env);env.connect(mSfx);
+ sfxAlReverb(env,0.1);
+ src.start(t);
+}
+function craftearSonar(ok){
+ if(!mSfx)return;
+ var t=mCtx.currentTime;
+ if(ok){
+  [0,0.09,0.18].forEach(function(dt,i){          // tres clacs de tallado
+   var c=sfxRuido(0.035);
+   var f=mCtx.createBiquadFilter();f.type='bandpass';
+   f.frequency.value=2800+i*350;f.Q.value=3;
+   var g=mCtx.createGain();
+   g.gain.setValueAtTime(0.0001,t+dt);
+   g.gain.exponentialRampToValueAtTime(0.24,t+dt+0.006);
+   g.gain.exponentialRampToValueAtTime(0.0001,t+dt+0.035);
+   c.connect(f);f.connect(g);g.connect(mSfx);
+   sfxAlReverb(g,0.15);
+   c.start(t+dt);
+  });
+  var k=mCtx.createOscillator();k.type='triangle';   // golpe final de madera
+  k.frequency.setValueAtTime(230,t+0.3);
+  k.frequency.exponentialRampToValueAtTime(140,t+0.4);
+  var ge=mCtx.createGain();
+  ge.gain.setValueAtTime(0.0001,t+0.3);
+  ge.gain.exponentialRampToValueAtTime(0.22,t+0.31);
+  ge.gain.exponentialRampToValueAtTime(0.0001,t+0.42);
+  k.connect(ge);ge.connect(mSfx);
+  k.start(t+0.3);k.stop(t+0.45);
+  [659.25,880].forEach(function(fr,i){           // pequeño brillo de éxito
+   var o=mCtx.createOscillator();o.type='sine';o.frequency.value=fr;
+   var g2=mCtx.createGain();
+   g2.gain.setValueAtTime(0.0001,t+0.42+i*0.12);
+   g2.gain.exponentialRampToValueAtTime(0.05,t+0.44+i*0.12);
+   g2.gain.exponentialRampToValueAtTime(0.0001,t+0.7+i*0.12);
+   o.connect(g2);g2.connect(mSfx);
+   sfxAlReverb(g2,0.3);
+   o.start(t+0.42+i*0.12);o.stop(t+0.75+i*0.12);
+  });
+ }else{
+  var o=mCtx.createOscillator();o.type='sine';   // zumbido grave de fallo
+  o.frequency.setValueAtTime(130,t);
+  o.frequency.exponentialRampToValueAtTime(75,t+0.22);
+  var g=mCtx.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.22,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+0.26);
+  o.connect(g);g.connect(mSfx);
+  o.start(t);o.stop(t+0.28);
+  var s=sfxRuido(0.08);
+  var f2=mCtx.createBiquadFilter();f2.type='lowpass';f2.frequency.value=500;
+  var g2=mCtx.createGain();
+  g2.gain.setValueAtTime(0.0001,t);
+  g2.gain.exponentialRampToValueAtTime(0.12,t+0.01);
+  g2.gain.exponentialRampToValueAtTime(0.0001,t+0.09);
+  s.connect(f2);f2.connect(g2);g2.connect(mSfx);
+  s.start(t);
+ }
+}
+function equiparSonar(){
+ if(!mSfx)return;
+ var t=mCtx.currentTime;
+ var src=sfxRuido(0.08);                    // roce de cuero/piel al agarrar
+ var f=mCtx.createBiquadFilter();f.type='highpass';f.frequency.value=2400;
+ var env=mCtx.createGain();
+ env.gain.setValueAtTime(0.0001,t);
+ env.gain.exponentialRampToValueAtTime(0.12,t+0.015);
+ env.gain.exponentialRampToValueAtTime(0.0001,t+0.08);
+ src.connect(f);f.connect(env);env.connect(mSfx);
+ src.start(t);
+ var o=mCtx.createOscillator();o.type='sine';
+ o.frequency.setValueAtTime(170,t);
+ o.frequency.exponentialRampToValueAtTime(110,t+0.09);
+ var e2=mCtx.createGain();
+ e2.gain.setValueAtTime(0.0001,t);
+ e2.gain.exponentialRampToValueAtTime(0.14,t+0.015);
+ e2.gain.exponentialRampToValueAtTime(0.0001,t+0.11);
+ o.connect(e2);e2.connect(mSfx);
+ o.start(t);o.stop(t+0.12);
+}
+function soltarSonar(){                    // ítem cayendo al suelo
+ if(!mSfx)return;
+ var t=mCtx.currentTime;
+ var o=mCtx.createOscillator();o.type='sine';
+ o.frequency.setValueAtTime(150,t);
+ o.frequency.exponentialRampToValueAtTime(85,t+0.1);
+ var env=mCtx.createGain();
+ env.gain.setValueAtTime(0.0001,t);
+ env.gain.exponentialRampToValueAtTime(0.2,t+0.012);
+ env.gain.exponentialRampToValueAtTime(0.0001,t+0.14);
+ o.connect(env);env.connect(mSfx);
+ o.start(t);o.stop(t+0.15);
+ var src=sfxRuido(0.05);                    // roce de hierba
+ var f=mCtx.createBiquadFilter();f.type='bandpass';
+ f.frequency.value=2400+Math.random()*800;f.Q.value=1.4;
+ var e2=mCtx.createGain();
+ e2.gain.setValueAtTime(0.0001,t);
+ e2.gain.exponentialRampToValueAtTime(0.06,t+0.008);
+ e2.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+ src.connect(f);f.connect(e2);e2.connect(mSfx);
+ src.start(t);
+}
+function cargarHacha(){
+ if(!protoHacha)return false;
+ if(piedraGrandeCargada){crMensaje('Ya llevás la piedra grande en la mano',false);return false;}
+ brazoD.clear();
+ var g=new THREE.Group();
+ var hacha=protoHacha.clone();
+ hacha.traverse(function(o){
+  if(o.isMesh&&o.material){o.material.metalness=0.05;o.material.roughness=0.85;}
+ });
+ var caja=new THREE.Box3().setFromObject(hacha);
+ var tam=caja.getSize(new THREE.Vector3());
+ var esc=escHacha;                          // misma escala que en el suelo
+ hacha.scale.setScalar(esc);
+ var c=caja.getCenter(new THREE.Vector3());
+ hacha.position.set(-c.x*esc,-c.y*esc,-c.z*esc);
+ g.add(hacha);
+ g.rotation.set(-0.9,0.25,0.35);            // agarre: mango en diagonal, cabeza arriba
+ g.position.set(0,-0.03,-0.05);
+ brazoD.add(g);
+ hachaEquipada=true;
+ invActualizar();
+ return true;
+}
+function quitarHacha(){
+ brazoD.clear();
+ if(guanteD)brazoD.add(guanteD);            // vuelve el guante derecho
+ hachaEquipada=false;
+ invActualizar();
+}
+function soltarItem(tipo){
+ var proto=(tipo==='rama')?protoRama:(tipo==='piedra'?protoPPeq:protoHacha);
+ if(!proto){crMensaje('Ese ítem no se puede soltar ahora',false);return;}
+ if(tipo==='rama'&&inv.rama<1){crMensaje('No te quedan ramas',false);return;}
+ if(tipo==='piedra'&&inv.piedraP<1){crMensaje('No te quedan piedras pequeñas',false);return;}
+ if(tipo==='hacha'&&inv.hacha<1){crMensaje('No tenés hachas',false);return;}
+ if(tipo==='rama')inv.rama--;else if(tipo==='piedra')inv.piedraP--;else inv.hacha--;
+ if(tipo==='hacha'&&hachaEquipada)quitarHacha();
+ var inst=proto.clone();
+ inst.scale.setScalar((tipo==='rama')?escRama:(tipo==='piedra'?escPPeq:escHacha));
+ inst.rotation.set(0.06,Math.random()*6.28,0.04);
+ var sen=Math.sin(player.yaw),cos=Math.cos(player.yaw);
+ var dx=player.pos.x-sen*1.0,dz=player.pos.z-cos*1.0;   // cae delante del jugador
+ anclarSuelo(inst,dx,dz);
+ scene.add(inst);
+ items.push({tipo:(tipo==='rama')?'rama':(tipo==='piedra'?'pequena':'hacha'),x:dx,z:dz,obj:inst,tomado:false});
+ sfxSoltados++;
+ soltarSonar();
+ invActualizar();
+ crMensaje((tipo==='rama'?'Rama':(tipo==='piedra'?'Piedra':'Hacha'))+' soltada',true);
+}
+function actuarInv(tipo,acc){
+ if(acc==='usar'){
+  if(tipo==='hacha'){
+   if(hachaEquipada){
+    quitarHacha();
+    equiparSonar();
+    crMensaje('Hacha guardada en la mochila 🎒',true);
+   }else{
+    if((inv.hacha||0)<1){crMensaje('No tenés hachas',false);return;}
+    if(cargarHacha()){
+     equiparSonar();
+     crMensaje('Hacha de piedra equipada 🪓',true);
+    }
+   }
+  }else{
+   crMensaje(tipo==='rama'?'La rama todavía no tiene uso directo':'La piedra pequeña todavía no tiene uso directo',false);
+  }
+ }else if(acc==='agregar'){
+  if(tipo==='hacha'){crMensaje('El hacha no va al espacio de crafteo',false);return;}
+  if(crafteoSlot.length>=4){crMensaje('El espacio de crafteo está lleno',false);return;}
+  var hay=(tipo==='rama')?inv.rama:inv.piedraP;
+  if(hay<1){crMensaje('No te quedan '+(tipo==='rama'?'ramas':'piedras pequeñas'),false);return;}
+  if(tipo==='rama')inv.rama--;else inv.piedraP--;
+  crafteoSlot.push(tipo);
+  invActualizar();pintarCrafteo();
+  slotSonar(tipo==='rama');
+ }else if(acc==='soltar'){
+  soltarItem(tipo);
+ }
+}
+function craftear(){
+ var p=0,r=0;
+ crafteoSlot.forEach(function(t){if(t==='piedra')p++;else if(t==='rama')r++;});
+ if(crafteoSlot.length===2&&p===1&&r===1){
+  inv.hacha=(inv.hacha||0)+1;
+  crafteoSlot=[];
+  pintarCrafteo();
+  invActualizar();
+  crMensaje('¡Hacha de piedra crafteada! Se guardó en la mochila 🎒',true);
+  craftearSonar(true);
+  sfxCrafteos++;
+ }else{
+  crMensaje('No hay receta para esa combinación',false);
+  craftearSonar(false);
+  sfxFallos++;
+ }
+}
+/* acciones sobre cada fila de la mochila */
+[['fRama','accRama','rama'],['fPP','accPP','piedra'],['fHacha','accHacha','hacha']].forEach(function(p){
+ var fila=document.getElementById(p[0]),acc=document.getElementById(p[1]),tipo=p[2];
+ fila.addEventListener('click',function(e){
+  e.stopPropagation();
+  var abierto=acc.style.display==='flex';
+  [elAccRama,elAccPP,elAccHacha].forEach(function(a){a.style.display='none';});
+  if(!abierto)acc.style.display='flex';
+ });
+ Array.prototype.forEach.call(acc.querySelectorAll('.btnAcc'),function(b){
+  b.addEventListener('click',function(e){
+   e.stopPropagation();
+   actuarInv(tipo,b.getAttribute('data-acc'));
+  });
+ });
+});
+document.getElementById('bCraftear').addEventListener('click',function(e){
+ e.stopPropagation();
+ craftear();
+});
 /* estado y animaciones de las manos */
 var bobT=0,factorVel=0,factorAire=0,tiempoManos=0;
 var golpeT=0,DUR_GOLPE=0.42;
@@ -876,6 +1199,7 @@ function recogerCercano(){
   var it=items[i];
   if(it.tomado)continue;
   if(it.tipo==='grande'&&piedraGrandeCargada)continue; // no se puede llevar otra
+  if(it.tipo==='grande'&&hachaEquipada){crMensaje('Quitá el hacha de la mano primero',false);continue;}
   var dx=player.pos.x-it.x,dz=player.pos.z-it.z,d2=dx*dx+dz*dz;
   if(d2<dm){dm=d2;mejor=i;}
  }
@@ -885,6 +1209,9 @@ function recogerCercano(){
  scene.remove(it.obj);
  if(it.tipo==='grande'){
   cargarPiedraGrande();
+ }else if(it.tipo==='hacha'){
+  inv.hacha=(inv.hacha||0)+1;
+  invActualizar();
  }else if(it.tipo==='pequena'){
   inv.piedraP++;
   invActualizar();
@@ -1162,10 +1489,10 @@ camera.position.set(0,EYE,0);
 camera.rotation.y=0;
 animar();
 /* API de depuración para QA automatizado */
-window.F0={player:player,estaBloqueado:function(){return bloqueado;},jugando:function(){return G_jugando;},terreno:alturaTerreno,alturaBase:alturaBase,paso:function(n,dt){for(var i=0;i<n;i++)mover(dt||0.05);},musica:function(){return mCtx?{estado:mCtx.state,on:mMusicaOn}:null;},sfx:function(){return {pasos:sfxPasos,recogidos:sfxRecogidos};}};
+window.F0={player:player,estaBloqueado:function(){return bloqueado;},jugando:function(){return G_jugando;},terreno:alturaTerreno,alturaBase:alturaBase,paso:function(n,dt){for(var i=0;i<n;i++)mover(dt||0.05);},musica:function(){return mCtx?{estado:mCtx.state,on:mMusicaOn}:null;},sfx:function(){return {pasos:sfxPasos,recogidos:sfxRecogidos,crafteos:sfxCrafteos,fallos:sfxFallos,soltados:sfxSoltados};}};
 window.F1={manos:manos,golpeando:function(){return golpeT>0;},factorVel:function(){return factorVel;},factorAire:function(){return factorAire;},golpe:golpe,guantesGlb:function(){return manosGlbListas;}};
 window.F2={arboles:function(){return arboles.length;},listos:function(){return arbolesListos;},pinos:function(){return pinosListos;},variantes:function(){return pinosProto;},escena:scene};
-window.F3={items:function(){return items.length;},posItem:function(i){var it=items[i];return it?{x:it.x,z:it.z,tipo:it.tipo,tomado:!!it.tomado}:null;},tomados:function(){var n=0;for(var i=0;i<items.length;i++)if(items[i].tomado)n++;return n;},inv:function(){return inv;},cargada:function(){return piedraGrandeCargada;},abierta:function(){return invAbierta;},abrirInv:abrirInv,cerrarInv:cerrarInv,recoger:recogerCercano,
+window.F3={items:function(){return items.length;},posItem:function(i){var it=items[i];return it?{x:it.x,z:it.z,tipo:it.tipo,tomado:!!it.tomado}:null;},tomados:function(){var n=0;for(var i=0;i<items.length;i++)if(items[i].tomado)n++;return n;},inv:function(){return inv;},cargada:function(){return piedraGrandeCargada;},hachaEqui:function(){return hachaEquipada;},crafteo:function(){return crafteoSlot.slice();},abierta:function(){return invAbierta;},abrirInv:abrirInv,cerrarInv:cerrarInv,recoger:recogerCercano,
 debugRecoger:function(){var out=[];for(var i=0;i<items.length;i++){var it=items[i],dx=player.pos.x-it.x,dz=player.pos.z-it.z;out.push({i:i,t:it.tipo,x:+it.x.toFixed(1),z:+it.z.toFixed(1),d:+Math.sqrt(dx*dx+dz*dz).toFixed(2),tomado:it.tomado});}out.sort(function(a,b){return a.d-b.d;});return out;},
 debugPiedras:function(){var out=[];F2.escena.traverse(function(o){if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHexString()==='8b8f94'){var w=new THREE.Vector3();o.getWorldPosition(w);o.geometry.computeBoundingBox();var c=o.geometry.boundingBox.getCenter(new THREE.Vector3());out.push({mundo:[+w.x.toFixed(2),+w.z.toFixed(2)],geoCentroLocal:[+c.x.toExponential(1),+c.z.toExponential(1)],padre:[+o.parent.position.x.toFixed(2),+o.parent.position.z.toFixed(2)]});}});return out;}};
 window.THREE=THREE; // expuesto para el QA automatizado
