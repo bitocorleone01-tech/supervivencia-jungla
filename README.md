@@ -37,6 +37,11 @@ Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido des
   - Percusión tribal suave: tambor grave + shaker de semillas
   - Jungla viva realista: pájaros casi constantes con 3 cantos distintos (gorjeo, trino, silbido doble) que rotan por el estéreo, 2 capas de insectos y brisa lenta de fondo
   - Botón 🔊 en pantalla (móvil) y tecla **M** (PC); arranca al pulsar JUGAR (los navegadores exigen un gesto)
+- **EFECTOS DE JUEGO** (Web Audio, canal separado — la tecla M solo silencia la música):
+  - **Pasos** sincronizados con el vaivén de las manos: un golpe grave de pie + roce de hierba, con variación natural de tono; al **correr** suenan más rápido y más fuertes
+  - **Aterrizaje**: golpe sordo con un poco de tierra al caer de un salto o una caída
+  - **Recoger ítems**: la piedra suena con dos clacs agudos + thud al levantarla (la grande igual al cargarla en la mano); la rama con golpe seco de madera
+  - Todo con un toque de reverb exterior y sin archivos de audio
 
 ## 🕹️ Controles
 

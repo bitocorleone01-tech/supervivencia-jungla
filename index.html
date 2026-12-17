@@ -697,6 +697,7 @@ function musicaIniciar(){
  mMaster.gain.value=mMusicaOn?0.85:0.0001;
  mMaster.connect(mCtx.destination);
  mReverb=mReverbCrear();mReverb.connect(mMaster);
+ sfxIniciar();
  mViento();
  mInsectos();
  setTimeout(mAcordeFondo,60);
@@ -722,6 +723,144 @@ document.getElementById('bMus').addEventListener('touchstart',function(e){
 document.getElementById('cerrarInv').addEventListener('touchstart',function(e){
  e.preventDefault();e.stopPropagation();cerrarInv();
 },{passive:false});
+/* ---------- EFECTOS DE JUEGO (Web Audio, canal separado de la música) ----------
+   Pasos según la velocidad (andar/correr) con matiz de hierba, golpe al
+   aterrizar y sonido al recoger ítems (piedra → clac, rama → golpe de madera).
+   La tecla M solo silencia la música: los efectos siempre acompañan al juego. */
+var mSfx=null,sfxPasos=0,sfxRecogidos=0;
+function sfxIniciar(){
+ if(mSfx||!mCtx)return;          // el contexto de audio se crea al pulsar JUGAR
+ mSfx=mCtx.createGain();
+ mSfx.gain.value=0.9;
+ mSfx.connect(mCtx.destination);
+}
+function sfxRuido(dur){          // buffer de ruido blanco de corta duración
+ var tam=Math.max(1,Math.floor(mCtx.sampleRate*dur));
+ var buf=mCtx.createBuffer(1,tam,mCtx.sampleRate);
+ var d=buf.getChannelData(0);
+ for(var i=0;i<tam;i++)d[i]=Math.random()*2-1;
+ var src=mCtx.createBufferSource();src.buffer=buf;
+ return src;
+}
+function sfxAlReverb(nodo,envio){    // un toque de aire al reverb exterior
+ if(mReverb){
+  var s=mCtx.createGain();s.gain.value=envio;
+  nodo.connect(s);s.connect(mReverb);
+ }
+}
+var pasoPrevio=0;
+function pasoChequear(corriendo,velH){   // cada medio vaivén de las manos = un paso
+ if(!player.onGround||velH<=0.4){
+  pasoPrevio=Math.floor(bobT/Math.PI);
+  return;
+ }
+ var ciclo=Math.floor(bobT/Math.PI);
+ if(ciclo!==pasoPrevio){
+  pasoPrevio=ciclo;
+  pasoSonar(corriendo?0.9:0.6);          // al correr suena más fuerte
+ }
+}
+function pasoSonar(fuerza){              // pisada: golpe grave del pie + roce de hierba
+ if(!mSfx)return;
+ var t=mCtx.currentTime;
+ var src=sfxRuido(0.09);
+ var f=mCtx.createBiquadFilter();f.type='lowpass';
+ f.frequency.value=380+Math.random()*140;           // grave, con variación natural
+ var env=mCtx.createGain();
+ env.gain.setValueAtTime(0.0001,t);
+ env.gain.exponentialRampToValueAtTime(0.30*fuerza,t+0.012);
+ env.gain.exponentialRampToValueAtTime(0.0001,t+0.09);
+ src.connect(f);f.connect(env);env.connect(mSfx);
+ sfxAlReverb(env,0.12);
+ src.start(t);
+ var hi=sfxRuido(0.05);                             // susurro de hierba
+ var fh=mCtx.createBiquadFilter();fh.type='bandpass';
+ fh.frequency.value=2600+Math.random()*900;fh.Q.value=1.4;
+ var eh=mCtx.createGain();
+ eh.gain.setValueAtTime(0.0001,t);
+ eh.gain.exponentialRampToValueAtTime(0.045*fuerza,t+0.008);
+ eh.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+ hi.connect(fh);fh.connect(eh);eh.connect(mSfx);
+ hi.start(t);
+ sfxPasos++;
+}
+function aterrizarSonar(){               // impacto al caer de un salto o una caída
+ if(!mSfx)return;
+ var t=mCtx.currentTime;
+ var o=mCtx.createOscillator();o.type='sine';
+ o.frequency.setValueAtTime(130,t);
+ o.frequency.exponentialRampToValueAtTime(55,t+0.12);
+ var env=mCtx.createGain();
+ env.gain.setValueAtTime(0.0001,t);
+ env.gain.exponentialRampToValueAtTime(0.4,t+0.015);
+ env.gain.exponentialRampToValueAtTime(0.0001,t+0.22);
+ o.connect(env);env.connect(mSfx);
+ sfxAlReverb(env,0.15);
+ o.start(t);o.stop(t+0.25);
+ var src=sfxRuido(0.08);                            // y un poco de tierra
+ var f=mCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=600;
+ var e2=mCtx.createGain();
+ e2.gain.setValueAtTime(0.0001,t);
+ e2.gain.exponentialRampToValueAtTime(0.18,t+0.01);
+ e2.gain.exponentialRampToValueAtTime(0.0001,t+0.08);
+ src.connect(f);f.connect(e2);e2.connect(mSfx);
+ src.start(t);
+ sfxPasos++;
+}
+function recogerSonar(esRama){           // agarrar un ítem con las manos
+ if(!mSfx)return;
+ var t=mCtx.currentTime;
+ if(esRama){
+  var src=sfxRuido(0.06);                           // madera: ruido en banda media
+  var f=mCtx.createBiquadFilter();f.type='bandpass';
+  f.frequency.value=900+Math.random()*200;f.Q.value=2.2;
+  var env=mCtx.createGain();
+  env.gain.setValueAtTime(0.0001,t);
+  env.gain.exponentialRampToValueAtTime(0.3,t+0.008);
+  env.gain.exponentialRampToValueAtTime(0.0001,t+0.06);
+  src.connect(f);f.connect(env);env.connect(mSfx);
+  sfxAlReverb(env,0.12);
+  src.start(t);
+  var o=mCtx.createOscillator();o.type='triangle';  // golpe seco bajo
+  o.frequency.setValueAtTime(210,t);
+  o.frequency.exponentialRampToValueAtTime(120,t+0.08);
+  var e2=mCtx.createGain();
+  e2.gain.setValueAtTime(0.0001,t);
+  e2.gain.exponentialRampToValueAtTime(0.2,t+0.008);
+  e2.gain.exponentialRampToValueAtTime(0.0001,t+0.09);
+  o.connect(e2);e2.connect(mSfx);
+  o.start(t);o.stop(t+0.1);
+ }else{
+  var c1=sfxRuido(0.03);                            // piedra: dos clacs agudos
+  var f1=mCtx.createBiquadFilter();f1.type='bandpass';
+  f1.frequency.value=3200+Math.random()*600;f1.Q.value=3;
+  var g1=mCtx.createGain();
+  g1.gain.setValueAtTime(0.0001,t);
+  g1.gain.exponentialRampToValueAtTime(0.28,t+0.006);
+  g1.gain.exponentialRampToValueAtTime(0.0001,t+0.03);
+  c1.connect(f1);f1.connect(g1);g1.connect(mSfx);
+  c1.start(t);
+  var c2=sfxRuido(0.04);
+  var f2=mCtx.createBiquadFilter();f2.type='bandpass';
+  f2.frequency.value=2200+Math.random()*500;f2.Q.value=3;
+  var g2=mCtx.createGain();
+  g2.gain.setValueAtTime(0.0001,t+0.045);
+  g2.gain.exponentialRampToValueAtTime(0.2,t+0.055);
+  g2.gain.exponentialRampToValueAtTime(0.0001,t+0.085);
+  c2.connect(f2);f2.connect(g2);g2.connect(mSfx);
+  c2.start(t+0.04);
+  var o=mCtx.createOscillator();o.type='sine';      // thud corto al levantarla
+  o.frequency.setValueAtTime(160,t+0.05);
+  o.frequency.exponentialRampToValueAtTime(90,t+0.13);
+  var g3=mCtx.createGain();
+  g3.gain.setValueAtTime(0.0001,t+0.05);
+  g3.gain.exponentialRampToValueAtTime(0.22,t+0.06);
+  g3.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+  o.connect(g3);g3.connect(mSfx);
+  o.start(t+0.05);o.stop(t+0.18);
+ }
+ sfxRecogidos++;
+}
 /* estado y animaciones de las manos */
 var bobT=0,factorVel=0,factorAire=0,tiempoManos=0;
 var golpeT=0,DUR_GOLPE=0.42;
@@ -753,6 +892,7 @@ function recogerCercano(){
   inv.rama++;
   invActualizar();
  }
+ recogerSonar(it.tipo==='rama');     // piedra → clac, rama → golpe de madera
 }
 function cargarPiedraGrande(){
  if(!protoPGrande)return;
@@ -939,11 +1079,16 @@ function mover(dt){
  player.vy+=GRAV*dt;
  player.pos.y+=player.vy*dt;
  var sueloY=alturaTerreno(player.pos.x,player.pos.z);
+ var estabaSuelo=player.onGround;
  if(player.pos.y<=sueloY){
+  var caida=player.vy;
   player.pos.y=sueloY;player.vy=0;player.onGround=true;
+  if(!estabaSuelo&&caida<-2.5)aterrizarSonar();   // impacto al aterrizar (salto o caída)
  }else if(player.vy<=0&&player.pos.y-sueloY<0.5){
+  var caidaSuave=player.vy;
   player.pos.y=sueloY;              // pegado al suelo al bajar pendientes suaves
   player.onGround=true;
+  if(!estabaSuelo&&caidaSuave<-2.5)aterrizarSonar();   // también al caer de un salto
  }else{
   player.onGround=false;
  }
@@ -959,6 +1104,7 @@ function mover(dt){
  // balanceo de cámara y animación de manos (FASE 1)
  var velH=Math.sqrt(player.vel.x*player.vel.x+player.vel.z*player.vel.z);
  if(player.onGround&&velH>0.4)bobT+=dt*(corriendo?10.5:6.5);
+ pasoChequear(corriendo,velH);
  var objetivoVel=velH>0.4?Math.min(1,velH/RUN):0;
  factorVel+=(objetivoVel-factorVel)*Math.min(1,dt*8);
  factorAire+=((player.onGround?0:1)-factorAire)*Math.min(1,dt*6);
@@ -1016,10 +1162,10 @@ camera.position.set(0,EYE,0);
 camera.rotation.y=0;
 animar();
 /* API de depuración para QA automatizado */
-window.F0={player:player,estaBloqueado:function(){return bloqueado;},jugando:function(){return G_jugando;},terreno:alturaTerreno,alturaBase:alturaBase,paso:function(n,dt){for(var i=0;i<n;i++)mover(dt||0.05);},musica:function(){return mCtx?{estado:mCtx.state,on:mMusicaOn}:null;}};
+window.F0={player:player,estaBloqueado:function(){return bloqueado;},jugando:function(){return G_jugando;},terreno:alturaTerreno,alturaBase:alturaBase,paso:function(n,dt){for(var i=0;i<n;i++)mover(dt||0.05);},musica:function(){return mCtx?{estado:mCtx.state,on:mMusicaOn}:null;},sfx:function(){return {pasos:sfxPasos,recogidos:sfxRecogidos};}};
 window.F1={manos:manos,golpeando:function(){return golpeT>0;},factorVel:function(){return factorVel;},factorAire:function(){return factorAire;},golpe:golpe,guantesGlb:function(){return manosGlbListas;}};
 window.F2={arboles:function(){return arboles.length;},listos:function(){return arbolesListos;},pinos:function(){return pinosListos;},variantes:function(){return pinosProto;},escena:scene};
-window.F3={items:function(){return items.length;},tomados:function(){var n=0;for(var i=0;i<items.length;i++)if(items[i].tomado)n++;return n;},inv:function(){return inv;},cargada:function(){return piedraGrandeCargada;},abierta:function(){return invAbierta;},abrirInv:abrirInv,cerrarInv:cerrarInv,recoger:recogerCercano,
+window.F3={items:function(){return items.length;},posItem:function(i){var it=items[i];return it?{x:it.x,z:it.z,tipo:it.tipo,tomado:!!it.tomado}:null;},tomados:function(){var n=0;for(var i=0;i<items.length;i++)if(items[i].tomado)n++;return n;},inv:function(){return inv;},cargada:function(){return piedraGrandeCargada;},abierta:function(){return invAbierta;},abrirInv:abrirInv,cerrarInv:cerrarInv,recoger:recogerCercano,
 debugRecoger:function(){var out=[];for(var i=0;i<items.length;i++){var it=items[i],dx=player.pos.x-it.x,dz=player.pos.z-it.z;out.push({i:i,t:it.tipo,x:+it.x.toFixed(1),z:+it.z.toFixed(1),d:+Math.sqrt(dx*dx+dz*dz).toFixed(2),tomado:it.tomado});}out.sort(function(a,b){return a.d-b.d;});return out;},
 debugPiedras:function(){var out=[];F2.escena.traverse(function(o){if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHexString()==='8b8f94'){var w=new THREE.Vector3();o.getWorldPosition(w);o.geometry.computeBoundingBox();var c=o.geometry.boundingBox.getCenter(new THREE.Vector3());out.push({mundo:[+w.x.toFixed(2),+w.z.toFixed(2)],geoCentroLocal:[+c.x.toExponential(1),+c.z.toExponential(1)],padre:[+o.parent.position.x.toFixed(2),+o.parent.position.z.toFixed(2)]});}});return out;}};
 window.THREE=THREE; // expuesto para el QA automatizado
