@@ -2,9 +2,9 @@
 
 Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido desde cero con **Three.js** (WebGL, sin instalar nada). Se desarrolla **por fases**: cada fase se prueba jugándola antes de añadir la siguiente.
 
-**Estado actual: TERRENO GREEN HELL + MÚSICA AMBIENTE — valle selvático, montañas y sonido** ✅ *(Fases 0, 1 y 2 ya validadas)*
+**Estado actual: TERRENO GREEN HELL + MÚSICA + EFECTOS + CRAFTEO — valle selvático, sonido y primer crafteo** ✅ *(Fases 0, 1 y 2 ya validadas)*
 
-## 🎮 Qué hay ahora (Fase 0 + 1 + 2 + terreno + música)
+## 🎮 Qué hay ahora (Fase 0 + 1 + 2 + terreno + música + crafteo)
 
 - Mapa vacío de 400×400 m (plano con textura de hierba generada, cielo y niebla — nada de objetos, a propósito)
 - Personaje en primera persona: cámara a la altura de los ojos (1,7 m)
@@ -42,6 +42,14 @@ Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido des
   - **Aterrizaje**: golpe sordo con un poco de tierra al caer de un salto o una caída
   - **Recoger ítems**: la piedra suena con dos clacs agudos + thud al levantarla (la grande igual al cargarla en la mano); la rama con golpe seco de madera
   - Todo con un toque de reverb exterior y sin archivos de audio
+- **FASE 3.1 — CRAFTEO: hacha de piedra** (modelo subido por el usuario, `models/hacha_piedra.glb`, trae textura propia; solo se bajó el metallic que lavaba la textura):
+  - Tocar un ítem de la mochila muestra tres acciones: **Usar · Agregar · Soltar**
+  - **Agregar** lo manda al **espacio de crafteo rústico** a la derecha; los ítems se apilan uno sobre otro con caída realista (la rama cae encima de la piedra) y con clic sobre uno vuelve a la mochila
+  - **CRAFTEAR** con 1 piedra pequeña + 1 rama → 🪓 **hacha de piedra** (queda en la mochila); receta incorrecta → mensaje "**No hay receta para esa combinación**"
+  - **Usar** equipa el hacha en la mano derecha con agarre diagonal (como la piedra grande; al quitarla vuelve el guante); **Soltar** la tira al mundo delante del jugador
+  - Bloqueo mutuo: con el hacha en la mano no se puede cargar la piedra grande y viceversa
+  - Sonidos propios: colocar/retirar del espacio, tres clacs de tallado + golpe de madera + brillo al craftear, zumbido grave de fallo, equipar y soltar
+  - Sin mecánicas de talar todavía (base lista para la próxima fase)
 
 ## 🕹️ Controles
 
@@ -98,6 +106,7 @@ models/manos.glb                ← modelo de mano (Quaternius, CC0)
 models/arbol_pequeno.glb        ← árbol de prueba (3.088 tris)
 models/grupo_pinos.glb          ← grupo con 5 variantes de pino (texturizado)
 models/arbol_brasil.glb          ← árbol gigante de Brasil (subido por el usuario; 932 tris)
+models/hacha_piedra.glb          ← hacha de piedra (subida por el usuario; 236 tris, textura propia)
 models/piedra_grande.glb        ← piedra grande (se carga en la mano)
 models/piedra_pequena.glb       ← piedra pequeña (va a la mochila)
 models/rama.glb                 ← rama (va a la mochila, texturizada)
