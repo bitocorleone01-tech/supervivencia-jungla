@@ -97,7 +97,8 @@
   <div class="filaInv" id="fHacha" style="display:none"><span class="emojiInv">🪓</span><span class="nomInv">Hacha de piedra</span><span class="cantInv" id="invHachaCant">× 0</span></div>
   <div class="accionesInv" id="accHacha"><button class="btnAcc" data-acc="usar">Usar</button><button class="btnAcc" data-acc="soltar">Soltar</button></div>
   <div class="filaInv" id="invPG" style="display:none"><span class="emojiInv">🪨</span><span class="nomInv">Piedra grande</span><span class="cantInv">en la mano</span></div>
-  <div class="notaInv">Tocá un ítem para USAR, AGREGAR al espacio de crafteo o SOLTAR. Con 1 piedra pequeña + 1 rama y CRAFTEAR hacés 🪓 un hacha de piedra. Clic sobre un ítem del espacio lo devuelve a la mochila.</div>
+  <div class="accionesInv" id="accPG"><button class="btnAcc" data-acc="soltar">Soltar</button></div>
+  <div class="notaInv">Tocá un ítem para USAR, AGREGAR al espacio de crafteo o SOLTAR. Con 1 piedra pequeña + 1 rama y CRAFTEAR hacés 🪓 un hacha de piedra. Clic sobre un ítem del espacio lo devuelve a la mochila. La piedra grande, cuando la llevás en la mano, se suelta con SOLTAR.</div>
 </div>
 <div id="crafteo">
   <div class="crTitulo"><span>⚒ CRAFTEO</span><button id="crCerrar" title="Cerrar crafteo">✕</button></div>
@@ -454,7 +455,7 @@ new GLTFLoader().load('models/arbol_brasil.glb',function(gltf){
 var items=[],inv={rama:0,piedraP:0,hacha:0};
 var invAbierta=false,piedraGrandeCargada=false;
 var protoPGrande=null,protoPPeq=null,protoRama=null,protoHacha=null;
-var escPPeq=0.2,escRama=1.3,escHacha=0.42;   // escalas guardadas para poder soltar ítems al mundo
+var escPPeq=0.2,escRama=1.3,escHacha=0.42,escPGrande=0.55;   // escalas guardadas para poder soltar ítems al mundo
 function anclarSuelo(inst,x,z){       // centra XZ y apoya la base sobre el relieve
  var b=new THREE.Box3().setFromObject(inst);
  var y=alturaTerreno(x,z);
@@ -489,6 +490,7 @@ new GLTFLoader().load('models/piedra_grande.glb',function(gltf){
  limpiarGeometria(proto);
  var caja0=new THREE.Box3().setFromObject(proto);
  var esc=0.55/Math.max(0.001,Math.max(caja0.getSize(new THREE.Vector3()).x,caja0.getSize(new THREE.Vector3()).y,caja0.getSize(new THREE.Vector3()).z));
+ escPGrande=esc;                          // se guarda para poder soltarla al mundo después
  var matPiedra=new THREE.MeshStandardMaterial({color:0x8b8f94,roughness:0.95,metalness:0});
  proto.traverse(function(o){if(o.isMesh)o.material=matPiedra;});
  protoPGrande=proto;
@@ -927,7 +929,7 @@ var sfxCrafteos=0,sfxFallos=0,sfxSoltados=0;
 var SVG_PIEDRA='<svg viewBox="0 0 46 30" width="46" height="30"><polygon points="4,24 12,10 26,6 40,16 42,26 8,28" fill="#9aa0a5" stroke="#6d7276" stroke-width="1.5"/><polygon points="14,14 26,10 34,18 20,20" fill="#b8bec2" opacity="0.8"/></svg>';
 var SVG_RAMA='<svg viewBox="0 0 76 16" width="76" height="16"><rect x="2" y="6" width="72" height="5" rx="2.5" fill="#7a5230" stroke="#5c3d22" stroke-width="1"/><line x1="18" y1="6" x2="21" y2="11" stroke="#5c3d22" stroke-width="1.2"/><line x1="44" y1="6" x2="47" y2="11" stroke="#5c3d22" stroke-width="1.2"/><rect x="30" y="1" width="3" height="6" rx="1" fill="#5c3d22"/></svg>';
 var elCrafteo=document.getElementById('crafteo'),elCrSlot=document.getElementById('crSlot'),elCrMsg=document.getElementById('crMsg');
-var elAccRama=document.getElementById('accRama'),elAccPP=document.getElementById('accPP'),elAccHacha=document.getElementById('accHacha');
+var elAccRama=document.getElementById('accRama'),elAccPP=document.getElementById('accPP'),elAccHacha=document.getElementById('accHacha'),elAccPG=document.getElementById('accPG');
 var elInvHacha=document.getElementById('fHacha'),elInvHachaCant=document.getElementById('invHachaCant');
 var elToast=document.getElementById('toast'),elCrafAbrir=document.getElementById('bCrafAbrir');
 var toastTimer=null;
@@ -1137,6 +1139,26 @@ function soltarItem(tipo){
  invActualizar();
  crMensaje((tipo==='rama'?'Rama':(tipo==='piedra'?'Piedra':'Hacha'))+' soltada',true);
 }
+function soltarPGrande(){                 // deja la piedra grande delante del jugador
+ if(!piedraGrandeCargada){crMensaje('No llevás la piedra grande',false);return;}
+ if(!protoPGrande){crMensaje('No se puede soltar ahora',false);return;}
+ brazoD.clear();
+ if(guanteD)brazoD.add(guanteD);          // vuelve el guante derecho
+ piedraGrandeCargada=false;
+ var inst=protoPGrande.clone();
+ inst.scale.setScalar(escPGrande);
+ inst.rotation.set(0.06,Math.random()*6.28,0.04);
+ var sen=Math.sin(player.yaw),cos=Math.cos(player.yaw);
+ var dx=player.pos.x-sen*1.2,dz=player.pos.z-cos*1.2;   // cae delante del jugador
+ anclarSuelo(inst,dx,dz);
+ scene.add(inst);
+ items.push({tipo:'grande',x:dx,z:dz,obj:inst,tomado:false});
+ sfxSoltados++;
+ soltarSonar();
+ invActualizar();
+ elAccPG.style.display='none';            // su fila desaparece al soltarla
+ crMensaje('Piedra grande soltada',true);
+}
 function actuarInv(tipo,acc){
  if(acc==='usar'){
   if(tipo==='hacha'){
@@ -1164,7 +1186,8 @@ function actuarInv(tipo,acc){
   invActualizar();pintarCrafteo();
   slotSonar(tipo==='rama');
  }else if(acc==='soltar'){
-  soltarItem(tipo);
+  if(tipo==='grande')soltarPGrande();     // la piedra grande no está en la mochila: se suelta desde la mano
+  else soltarItem(tipo);
  }
 }
 function craftear(){
@@ -1185,12 +1208,12 @@ function craftear(){
  }
 }
 /* acciones sobre cada fila de la mochila */
-[['fRama','accRama','rama'],['fPP','accPP','piedra'],['fHacha','accHacha','hacha']].forEach(function(p){
+[['fRama','accRama','rama'],['fPP','accPP','piedra'],['fHacha','accHacha','hacha'],['invPG','accPG','grande']].forEach(function(p){
  var fila=document.getElementById(p[0]),acc=document.getElementById(p[1]),tipo=p[2];
  fila.addEventListener('click',function(e){
   e.stopPropagation();
   var abierto=acc.style.display==='flex';
-  [elAccRama,elAccPP,elAccHacha].forEach(function(a){a.style.display='none';});
+  [elAccRama,elAccPP,elAccHacha,elAccPG].forEach(function(a){a.style.display='none';});
   if(!abierto)acc.style.display='flex';
  });
  Array.prototype.forEach.call(acc.querySelectorAll('.btnAcc'),function(b){
