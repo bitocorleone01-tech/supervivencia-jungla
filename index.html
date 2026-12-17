@@ -45,8 +45,13 @@
   .accionesInv{display:none;gap:6px;margin:-2px 0 4px;}
   .btnAcc{flex:1;background:rgba(40,70,28,.8);border:1px solid #6f9a4a;color:#e2f0d4;border-radius:8px;font-size:12px;padding:6px 4px;cursor:pointer;font-family:inherit;letter-spacing:.5px;}
   .btnAcc:active{transform:scale(.96);}
-  #crafteo{position:fixed;right:20px;top:44%;transform:translateY(-50%);z-index:24;display:none;flex-direction:column;gap:8px;width:172px;background:repeating-linear-gradient(90deg,rgba(96,66,36,.94) 0 14px,rgba(84,57,30,.94) 14px 26px);border:3px solid #5c3d22;border-radius:12px;padding:12px;box-shadow:0 10px 40px rgba(0,0,0,.55),inset 0 0 18px rgba(0,0,0,.35);color:#e8d9b8;pointer-events:auto;}
-  .crTitulo{font-size:13px;font-weight:bold;letter-spacing:2px;color:#f0dfae;text-align:center;}
+  #crafteo{position:fixed;right:20px;top:44%;transform:translateY(-50%);z-index:50;display:none;flex-direction:column;gap:8px;width:172px;background:repeating-linear-gradient(90deg,rgba(96,66,36,.94) 0 14px,rgba(84,57,30,.94) 14px 26px);border:3px solid #5c3d22;border-radius:12px;padding:12px;box-shadow:0 10px 40px rgba(0,0,0,.55),inset 0 0 18px rgba(0,0,0,.35);color:#e8d9b8;pointer-events:auto;}
+  .crTitulo{font-size:13px;font-weight:bold;letter-spacing:2px;color:#f0dfae;text-align:center;display:flex;align-items:center;justify-content:space-between;}
+  #crCerrar{background:none;border:none;color:#f0dfae;font-size:16px;cursor:pointer;padding:0 2px;font-family:inherit;line-height:1;}
+  #crCerrar:active{transform:scale(.9);}
+  #bCrafAbrir{position:fixed;right:20px;top:44%;transform:translateY(-50%);z-index:50;display:none;width:56px;height:56px;border-radius:50%;background:#5c3d22;border:3px solid #8a6a3a;color:#f5e6c4;font-size:24px;cursor:pointer;pointer-events:auto;font-family:inherit;box-shadow:0 6px 20px rgba(0,0,0,.5);}
+  #bCrafAbrir:active{transform:translateY(-50%) scale(.94);}
+  #toast{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:70;display:none;max-width:88vw;background:rgba(20,32,16,.92);border:1px solid #6f9a4a;border-radius:10px;padding:9px 14px;color:#dff0d0;font-size:13px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;}
   #crMesa{background:rgba(30,20,10,.55);border:2px solid #7a5a38;border-radius:8px;height:124px;position:relative;overflow:hidden;box-shadow:inset 0 3px 12px rgba(0,0,0,.5);}
   #crSlot{position:absolute;inset:0;}
   .crItem{position:absolute;bottom:0;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;transform:translateX(-50%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));}
@@ -55,7 +60,7 @@
   #bCraftear{background:linear-gradient(180deg,#8a6a3a,#5c3d22);border:2px solid #a8845a;color:#f5e6c4;font-weight:bold;letter-spacing:1.5px;border-radius:10px;padding:9px 6px;font-size:13px;cursor:pointer;font-family:inherit;}
   #bCraftear:active{transform:scale(.97);}
   #crMsg{font-size:11.5px;line-height:1.35;text-align:center;min-height:15px;}
-  #inv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:26;display:none;flex-direction:column;gap:10px;background:rgba(10,25,10,.94);border:2px solid #4a7a3a;border-radius:16px;padding:18px 18px 14px;width:min(320px,92vw);color:#dfeadb;pointer-events:auto;box-shadow:0 12px 50px rgba(0,0,0,.6);}
+  #inv{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:50;display:none;flex-direction:column;gap:10px;background:rgba(10,25,10,.94);border:2px solid #4a7a3a;border-radius:16px;padding:18px 18px 14px;width:min(320px,92vw);color:#dfeadb;pointer-events:auto;box-shadow:0 12px 50px rgba(0,0,0,.6);}
   #inv h2{font-size:18px;color:#e8c860;letter-spacing:1px;margin:0 0 4px;}
   #cerrarInv{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid #4a7a3a;color:#e8f0d8;font-size:15px;cursor:pointer;}
   .filaInv{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.05);border:1px solid #2f5227;border-radius:10px;padding:9px 12px;font-size:15px;}
@@ -95,11 +100,13 @@
   <div class="notaInv">Tocá un ítem para USAR, AGREGAR al espacio de crafteo o SOLTAR. Con 1 piedra pequeña + 1 rama y CRAFTEAR hacés 🪓 un hacha de piedra. Clic sobre un ítem del espacio lo devuelve a la mochila.</div>
 </div>
 <div id="crafteo">
-  <div class="crTitulo">⚒ CRAFTEO</div>
+  <div class="crTitulo"><span>⚒ CRAFTEO</span><button id="crCerrar" title="Cerrar crafteo">✕</button></div>
   <div id="crMesa"><div id="crSlot"></div></div>
   <button id="bCraftear">⚒ CRAFTEAR</button>
   <div id="crMsg"></div>
 </div>
+<button id="bCrafAbrir" title="Abrir crafteo">⚒</button>
+<div id="toast"></div>
 <div id="ov">
   <div class="panel">
     <h1>🌴 SELVA 3D</h1>
@@ -563,6 +570,7 @@ function abrirInv(){
  invAbierta=true;
  elInv.style.display='flex';
  invActualizar();
+ traerAlFrente('inv');                      // al abrir, el inventario queda al frente
  if(bloqueado)document.exitPointerLock();   // liberar el cursor para usar el panel
 }
 function cerrarInv(){
@@ -921,16 +929,27 @@ var SVG_RAMA='<svg viewBox="0 0 76 16" width="76" height="16"><rect x="2" y="6" 
 var elCrafteo=document.getElementById('crafteo'),elCrSlot=document.getElementById('crSlot'),elCrMsg=document.getElementById('crMsg');
 var elAccRama=document.getElementById('accRama'),elAccPP=document.getElementById('accPP'),elAccHacha=document.getElementById('accHacha');
 var elInvHacha=document.getElementById('fHacha'),elInvHachaCant=document.getElementById('invHachaCant');
+var elToast=document.getElementById('toast'),elCrafAbrir=document.getElementById('bCrafAbrir');
+var toastTimer=null;
+function toast(txt,ok){                       // aviso arriba: nunca abre ventanas
+ elToast.textContent=txt;
+ elToast.style.color=ok?'#dff0d0':'#f6d2c0';
+ elToast.style.display='block';
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(function(){elToast.style.display='none';},3200);
+}
 var crMsgTimer=null;
 function crMensaje(txt,ok){
- elCrMsg.textContent=txt;
- elCrMsg.style.color=ok?'#bfe8a0':'#f0b8a0';
- elCrafteo.style.display='flex';
- clearTimeout(crMsgTimer);
- crMsgTimer=setTimeout(function(){
-  elCrMsg.textContent='';
-  if(crafteoSlot.length===0)elCrafteo.style.display='none';
- },4000);
+ toast(txt,ok);                               // fix apertura fantasma: el mensaje ya no abre el crafteo
+ if(elCrafteo.style.display==='flex'){        // mensaje dentro solo si la ventana ya está abierta
+  elCrMsg.textContent=txt;
+  elCrMsg.style.color=ok?'#bfe8a0':'#f0b8a0';
+  clearTimeout(crMsgTimer);
+  crMsgTimer=setTimeout(function(){
+   elCrMsg.textContent='';
+   if(crafteoSlot.length===0)elCrafteo.style.display='none';
+  },4000);
+ }
 }
 function pintarCrafteo(){
  elCrSlot.innerHTML='';
@@ -952,7 +971,8 @@ function pintarCrafteo(){
   });
   elCrSlot.appendChild(d);
  });
- if(crafteoSlot.length>0)elCrafteo.style.display='flex';
+ if(crafteoSlot.length>0){elCrafteo.style.display='flex';elCrafAbrir.style.display='none';}
+ else elCrafAbrir.style.display='none';        // sin ítems no queda el acceso ⚒
 }
 function slotSonar(esRama){               // al colocar o devolver un ítem del espacio
  if(!mSfx)return;
@@ -1183,6 +1203,35 @@ function craftear(){
 document.getElementById('bCraftear').addEventListener('click',function(e){
  e.stopPropagation();
  craftear();
+});
+/* superposición: tocar una ventana la trae al frente (móvil en vertical) */
+function traerAlFrente(ventana){
+ if(ventana==='crafteo'){
+  elCrafteo.style.zIndex=60;elInv.style.zIndex=50;
+ }else{
+  elInv.style.zIndex=60;elCrafteo.style.zIndex=50;
+ }
+}
+elCrafteo.addEventListener('click',function(){traerAlFrente('crafteo');},true);   // captura: corre aunque los botones corten el burbujeo
+elInv.addEventListener('click',function(){if(invAbierta)traerAlFrente('inv');},true);
+function cerrarCrafteo(){
+ elCrafteo.style.display='none';
+ elCrMsg.textContent='';
+ clearTimeout(crMsgTimer);
+ if(crafteoSlot.length>0)elCrafAbrir.style.display='block';   // con ítems adentro queda el acceso ⚒ para reabrir
+}
+function abrirCrafteo(){
+ elCrafteo.style.display='flex';
+ elCrafAbrir.style.display='none';
+ traerAlFrente('crafteo');
+}
+document.getElementById('crCerrar').addEventListener('click',function(e){
+ e.stopPropagation();
+ cerrarCrafteo();
+});
+elCrafAbrir.addEventListener('click',function(e){
+ e.stopPropagation();
+ abrirCrafteo();
 });
 /* estado y animaciones de las manos */
 var bobT=0,factorVel=0,factorAire=0,tiempoManos=0;

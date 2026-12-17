@@ -49,6 +49,7 @@ Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido des
   - **Usar** equipa el hacha en la mano derecha con agarre diagonal (como la piedra grande; al quitarla vuelve el guante); **Soltar** la tira al mundo delante del jugador
   - Bloqueo mutuo: con el hacha en la mano no se puede cargar la piedra grande y viceversa
   - Sonidos propios: colocar/retirar del espacio, tres clacs de tallado + golpe de madera + brillo al craftear, zumbido grave de fallo, equipar y soltar
+  - En **pantalla vertical** las ventanas pueden quedar encimadas: tocar una la trae al frente (crafteo ⇄ mochila, alternando); el crafteo tiene **✕** para cerrarlo y un botón **⚒** para reabrirlo si quedaron ítems adentro (se oculta si el espacio queda vacío); los avisos del juego salen como **toast** arriba y ya no abren el crafteo solos
   - Sin mecánicas de talar todavía (base lista para la próxima fase)
 
 ## 🕹️ Controles
