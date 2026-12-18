@@ -52,6 +52,9 @@
   #bCrafAbrir{position:fixed;right:20px;top:44%;transform:translateY(-50%);z-index:50;display:none;width:56px;height:56px;border-radius:50%;background:#5c3d22;border:3px solid #8a6a3a;color:#f5e6c4;font-size:24px;cursor:pointer;pointer-events:auto;font-family:inherit;box-shadow:0 6px 20px rgba(0,0,0,.5);}
   #bCrafAbrir:active{transform:translateY(-50%) scale(.94);}
   #toast{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:70;display:none;max-width:88vw;background:rgba(20,32,16,.92);border:1px solid #6f9a4a;border-radius:10px;padding:9px 14px;color:#dff0d0;font-size:13px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;}
+  #panelTronco{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:30;display:none;flex-direction:column;gap:8px;width:190px;background:repeating-linear-gradient(90deg,rgba(96,66,36,.94) 0 14px,rgba(84,57,30,.94) 14px 26px);border:3px solid #5c3d22;border-radius:12px;padding:10px;color:#e8d9b8;pointer-events:auto;box-shadow:0 8px 30px rgba(0,0,0,.5);}
+  .ptTitulo{font-size:12px;font-weight:bold;letter-spacing:2px;color:#f0dfae;text-align:center;}
+  .ptFila{display:flex;gap:6px;}
   #crMesa{background:rgba(30,20,10,.55);border:2px solid #7a5a38;border-radius:8px;height:124px;position:relative;overflow:hidden;box-shadow:inset 0 3px 12px rgba(0,0,0,.5);}
   #crSlot{position:absolute;inset:0;}
   .crItem{position:absolute;bottom:0;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;transform:translateX(-50%);filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));}
@@ -108,6 +111,10 @@
 </div>
 <button id="bCrafAbrir" title="Abrir crafteo">⚒</button>
 <div id="toast"></div>
+<div id="panelTronco">
+  <div class="ptTitulo">🪵 TRONCO</div>
+  <div class="ptFila"><button class="btnAcc" id="bJuntar">Juntar</button><button class="btnAcc" id="bRomper">Romper</button></div>
+</div>
 <div id="ov">
   <div class="panel">
     <h1>🌴 SELVA 3D</h1>
@@ -291,7 +298,7 @@ brazoD.position.set(baseD.x,baseD.y,baseD.z);
 brazoD.rotation.set(baseD.rx,baseD.ry,baseD.rz);
 /* modelo GLB del guante — "Glove" by Quaternius (licencia CC0) —
    si el archivo no carga, se mantienen las manos primitivas de arriba */
-var manosGlbListas=false,guanteD=null;   // env del guante derecho guardado para restaurarlo al quitar el hacha
+var manosGlbListas=false,guanteD=null,guanteI=null;   // envs de los guantes guardados para restaurarlos (hacha / rama larga)
 new GLTFLoader().load('models/manos.glb',function(gltf){
  var proto=gltf.scene;
  var caja=new THREE.Box3().setFromObject(proto);
@@ -311,7 +318,7 @@ new GLTFLoader().load('models/manos.glb',function(gltf){
   var w=(lado<0?brazoI:brazoD);
   w.clear();
   w.add(env);
-  if(lado>0)guanteD=env;      // se guarda para restaurarlo al quitar el hacha
+  if(lado>0)guanteD=env;else guanteI=env;      // se guardan para restaurarlos (hacha / rama larga)
  });
  manosGlbListas=true;
 },undefined,function(){
@@ -321,6 +328,7 @@ new GLTFLoader().load('models/manos.glb',function(gltf){
    Modelo "árbol pequeño" (malla Tree1, ~3.000 tris) — se plantan
    4 ejemplares cerca del spawn con variación de escala y giro */
 var arboles=[],arbolesListos=false;
+var protoArbolPeq=null,protoArbolBrasil=null;   // protos para poder replantar tras el rebrote
 new GLTFLoader().load('models/arbol_pequeno.glb',function(gltf){
  var proto=gltf.scene;
  var caja0=new THREE.Box3().setFromObject(proto);
@@ -333,6 +341,7 @@ new GLTFLoader().load('models/arbol_pequeno.glb',function(gltf){
    o.material=(n.indexOf('Leaf')>=0)?matHojas:matCorteza; // BarkTree1 / LeafTree1
   }
  });
+ protoArbolPeq=proto;
  var datos=[
   {x:-11,z:-16,v:1.00,ry:0.4},
   {x:14,z:-12,v:1.15,ry:2.2},
@@ -347,7 +356,7 @@ new GLTFLoader().load('models/arbol_pequeno.glb',function(gltf){
   inst.rotation.y=d.ry;
   anclarSuelo(inst,d.x,d.z);                    // base apoyada sobre el relieve
   scene.add(inst);
-  arboles.push({x:d.x,z:d.z,r:1.1});           // radio de colisión del tronco (×2)
+  arboles.push({x:d.x,z:d.z,r:1.1,obj:inst,viva:true,hits:0,kind:0,v:d.v,ry:d.ry,escB:esc*d.v}); // con obj: se puede talar
  });
  arbolesListos=true;
 },undefined,function(){
@@ -408,7 +417,7 @@ new GLTFLoader().load('models/grupo_pinos.glb',function(gltf){
   inst.rotation.y=d.ry;
   anclarSuelo(inst,d.x,d.z);        // base apoyada sobre el relieve
   scene.add(inst);
-  arboles.push({x:d.x,z:d.z,r:1.2});            // colisión del tronco (radio escala ×2)
+  arboles.push({x:d.x,z:d.z,r:1.2,obj:inst,viva:true,hits:0,kind:1,p:d.p,ry:d.ry,escB:esc}); // con obj: se puede talar
  });
  pinosListos=true;
 },undefined,function(){
@@ -430,6 +439,7 @@ new GLTFLoader().load('models/arbol_brasil.glb',function(gltf){
    if(c&&c.g>c.r)c.side=THREE.DoubleSide;   // hojas visibles también desde abajo
   }
  });
+ protoArbolBrasil=proto;
  var datos=[   // 6 ejemplares repartidos por el valle; el último se ve desde el spawn
   {x:0,  z:-45,v:1.00,ry:0.3},{x:-45,z:-28,v:1.05,ry:2.1},
   {x:30, z:10, v:0.95,ry:4.0},{x:-20,z:-60,v:1.10,ry:5.2},
@@ -442,7 +452,7 @@ new GLTFLoader().load('models/arbol_brasil.glb',function(gltf){
   inst.rotation.y=d.ry;
   anclarSuelo(inst,d.x,d.z);        // base apoyada sobre el relieve
   scene.add(inst);
-  arboles.push({x:d.x,z:d.z,r:1.5});            // tronco grueso: colisión proporcional
+  arboles.push({x:d.x,z:d.z,r:1.5,obj:inst,viva:true,hits:0,kind:2,v:d.v,ry:d.ry,escB:esc}); // con obj: se puede talar
  });
  brasilListos=true;
 },undefined,function(){
@@ -1256,6 +1266,446 @@ elCrafAbrir.addEventListener('click',function(e){
  e.stopPropagation();
  abrirCrafteo();
 });
+/* ---------- FASE 3.2: TALAR ÁRBOLES ----------
+   Con el hacha de piedra equipada, golpear un árbol (4 hachazos) lo tumba:
+   caída animada con crujido y golpe final. Del árbol caído salen 1 tronco,
+   2 ramas largas y 2 ramas pequeñas, y en la base queda un tocón: si no se
+   corta en 45 s, el árbol vuelve a crecer solo; si se corta (2 hachazos)
+   da 2 ramas pequeñas y ya no rebrota. El tronco no se guarda: cerca de él
+   aparece el panel JUNTAR (arrastrarlo) / ROMPER (+4 ramas pequeñas). Las
+   ramas largas se cargan en la mano izquierda y se sueltan con un toque. */
+var protoTronco=null,protoRamaL=null,protoToco=null;
+var escTronco=0.6,escRamaL=0.6,escToco=0.12;
+var talas=[],troncos=[],largas=[],rebrotes=[];
+var talando=false,caida=null;
+var troncoArrastrado=null,troncoCercano=null,ramaLCargada=false,ramaLObj=null;
+var TALA_HITS=4,TOCO_HITS=2,REBROTE_MS=45000,arrastreTimer=0;
+var sfxHachazos=0,sfxCaidas=0,sfxRotos=0,sfxArrastres=0;
+var elPanelTronco=document.getElementById('panelTronco');
+new GLTFLoader().load('models/tronco.glb',function(gltf){
+ var proto=gltf.scene;                      // Wood / LightWood sin textura, metallic alto de fábrica
+ proto.traverse(function(o){
+  if(o.isMesh&&o.material){o.material.metalness=0.05;o.material.roughness=0.9;}
+ });
+ protoTronco=proto;
+ var caja0=new THREE.Box3().setFromObject(proto);
+ escTronco=2.0/Math.max(0.001,Math.max(caja0.getSize(new THREE.Vector3()).x,caja0.getSize(new THREE.Vector3()).y,caja0.getSize(new THREE.Vector3()).z));
+},undefined,function(){console.warn('models/tronco.glb no cargó');});
+new GLTFLoader().load('models/rama_larga.glb',function(gltf){
+ var proto=gltf.scene;                      // trae textura propia
+ proto.traverse(function(o){
+  if(o.isMesh&&o.material){o.material.metalness=0;o.material.roughness=0.95;o.material.transparent=false;o.material.alphaTest=0.5;o.material.depthWrite=true;}
+ });
+ protoRamaL=proto;
+ var caja0=new THREE.Box3().setFromObject(proto);
+ escRamaL=1.6/Math.max(0.001,Math.max(caja0.getSize(new THREE.Vector3()).x,caja0.getSize(new THREE.Vector3()).y,caja0.getSize(new THREE.Vector3()).z));
+},undefined,function(){console.warn('models/rama_larga.glb no cargó');});
+new GLTFLoader().load('models/tocon.glb',function(gltf){
+ var proto=gltf.scene;                      // trae textura propia
+ proto.traverse(function(o){
+  if(o.isMesh&&o.material){o.material.metalness=0;o.material.roughness=0.95;o.material.transparent=false;o.material.alphaTest=0.5;o.material.depthWrite=true;}
+ });
+ protoToco=proto;
+ var caja0=new THREE.Box3().setFromObject(proto);
+ escToco=0.9/Math.max(0.001,Math.max(caja0.getSize(new THREE.Vector3()).x,caja0.getSize(new THREE.Vector3()).y,caja0.getSize(new THREE.Vector3()).z));
+},undefined,function(){console.warn('models/tocon.glb no cargó');});
+function spawnEnSuelo(proto,esc,x,z,ry,tumbado){
+ var inst=proto.clone();
+ inst.scale.setScalar(esc);
+ if(tumbado){                               // modelos que vienen de pie: se tiran al suelo
+  inst.rotation.order='YXZ';
+  inst.rotation.set(Math.PI/2*(tumbado===true?1:tumbado),(ry===undefined)?Math.random()*6.28:ry,0);
+ }else{
+  inst.rotation.set(0.06,(ry===undefined)?Math.random()*6.28:ry,0.04);
+ }
+ anclarSuelo(inst,x,z);
+ scene.add(inst);
+ return inst;
+}
+function d2De(x,z){var dx=player.pos.x-x,dz=player.pos.z-z;return dx*dx+dz*dz;}
+/* sonidos del hacha y la madera */
+function hachazoSonar(){                    // filo contra el tronco
+ if(!mSfx)return;
+ var t=mCtx.currentTime;
+ var c=sfxRuido(0.06);
+ var f=mCtx.createBiquadFilter();f.type='bandpass';
+ f.frequency.value=1500+Math.random()*400;f.Q.value=1.6;
+ var g=mCtx.createGain();
+ g.gain.setValueAtTime(0.0001,t);
+ g.gain.exponentialRampToValueAtTime(0.3,t+0.006);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+0.06);
+ c.connect(f);f.connect(g);g.connect(mSfx);
+ sfxAlReverb(g,0.15);
+ c.start(t);
+ var o=mCtx.createOscillator();o.type='triangle';
+ o.frequency.setValueAtTime(180,t);
+ o.frequency.exponentialRampToValueAtTime(95,t+0.09);
+ var e2=mCtx.createGain();
+ e2.gain.setValueAtTime(0.0001,t);
+ e2.gain.exponentialRampToValueAtTime(0.26,t+0.01);
+ e2.gain.exponentialRampToValueAtTime(0.0001,t+0.11);
+ o.connect(e2);e2.connect(mSfx);
+ o.start(t);o.stop(t+0.12);
+}
+function crujidoSonar(){                    // la madera cruje al empezar la caída
+ if(!mSfx)return;
+ var t=mCtx.currentTime;
+ [0,0.35,0.7].forEach(function(dt,i){
+  var o=mCtx.createOscillator();o.type='sawtooth';
+  o.frequency.setValueAtTime(120-i*18,t+dt);
+  o.frequency.linearRampToValueAtTime(88-i*14,t+dt+0.3);
+  var g=mCtx.createGain();
+  g.gain.setValueAtTime(0.0001,t+dt);
+  g.gain.exponentialRampToValueAtTime(0.09,t+dt+0.06);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dt+0.32);
+  o.connect(g);g.connect(mSfx);
+  sfxAlReverb(g,0.2);
+  o.start(t+dt);o.stop(t+dt+0.35);
+ });
+}
+function impactoSonar(){                    // el árbol golpea el suelo
+ if(!mSfx)return;
+ var t=mCtx.currentTime;
+ var o=mCtx.createOscillator();o.type='sine';
+ o.frequency.setValueAtTime(95,t);
+ o.frequency.exponentialRampToValueAtTime(38,t+0.3);
+ var g=mCtx.createGain();
+ g.gain.setValueAtTime(0.0001,t);
+ g.gain.exponentialRampToValueAtTime(0.5,t+0.02);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+0.42);
+ o.connect(g);g.connect(mSfx);
+ o.start(t);o.stop(t+0.45);
+ var n=sfxRuido(0.5);
+ var f=mCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=900;
+ var g2=mCtx.createGain();
+ g2.gain.setValueAtTime(0.0001,t);
+ g2.gain.exponentialRampToValueAtTime(0.3,t+0.02);
+ g2.gain.exponentialRampToValueAtTime(0.0001,t+0.5);
+ n.connect(f);f.connect(g2);g2.connect(mSfx);
+ sfxAlReverb(g2,0.4);
+ n.start(t);
+ var h=sfxRuido(0.35);                      // susurro de hojas
+ var f2=mCtx.createBiquadFilter();f2.type='highpass';f2.frequency.value=3000;
+ var g3=mCtx.createGain();
+ g3.gain.setValueAtTime(0.0001,t+0.05);
+ g3.gain.exponentialRampToValueAtTime(0.1,t+0.12);
+ g3.gain.exponentialRampToValueAtTime(0.0001,t+0.4);
+ h.connect(f2);f2.connect(g3);g3.connect(mSfx);
+ h.start(t+0.05);
+}
+function romperSonar(){                     // madera quebrándose en tramos
+ if(!mSfx)return;
+ var t=mCtx.currentTime;
+ [0,0.14,0.3].forEach(function(dt,i){
+  var c=sfxRuido(0.05);
+  var f=mCtx.createBiquadFilter();f.type='bandpass';
+  f.frequency.value=1100+i*350;f.Q.value=2;
+  var g=mCtx.createGain();
+  g.gain.setValueAtTime(0.0001,t+dt);
+  g.gain.exponentialRampToValueAtTime(0.26,t+dt+0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dt+0.05);
+  c.connect(f);f.connect(g);g.connect(mSfx);
+  sfxAlReverb(g,0.12);
+  c.start(t+dt);
+ });
+}
+function arrastreSonar(){                   // madera rozando el suelo
+ if(!mSfx)return;
+ var t=mCtx.currentTime;
+ var s=sfxRuido(0.3);
+ var f=mCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=500;
+ var g=mCtx.createGain();
+ g.gain.setValueAtTime(0.0001,t);
+ g.gain.exponentialRampToValueAtTime(0.1,t+0.04);
+ g.gain.setValueAtTime(0.1,t+0.22);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+ s.connect(f);f.connect(g);g.connect(mSfx);
+ s.start(t);
+}
+function rebroteSonar(){                    // el árbol vuelve a crecer
+ if(!mSfx)return;
+ var t=mCtx.currentTime;
+ var o=mCtx.createOscillator();o.type='sine';
+ o.frequency.setValueAtTime(196,t);
+ o.frequency.exponentialRampToValueAtTime(294,t+1.1);
+ var g=mCtx.createGain();
+ g.gain.setValueAtTime(0.0001,t);
+ g.gain.exponentialRampToValueAtTime(0.06,t+0.3);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+1.3);
+ o.connect(g);g.connect(mSfx);
+ sfxAlReverb(g,0.4);
+ o.start(t);o.stop(t+1.35);
+ var s=sfxRuido(0.8);
+ var f=mCtx.createBiquadFilter();f.type='bandpass';
+ f.frequency.value=2800;f.Q.value=1.2;
+ var g2=mCtx.createGain();
+ g2.gain.setValueAtTime(0.0001,t);
+ g2.gain.exponentialRampToValueAtTime(0.08,t+0.3);
+ g2.gain.exponentialRampToValueAtTime(0.0001,t+0.9);
+ s.connect(f);f.connect(g2);g2.connect(mSfx);
+ s.start(t);
+}
+/* decisión del toque: árbol → talar · tocón → cortar · tronco → opciones · rama larga → cargar/soltar */
+function interactuarMundo(){
+ if(talando)return;
+ if(troncoArrastrado){soltarTroncoArrastre();return;}
+ var objetivo=null,tipoObj=null,dm=1e9;
+ arboles.forEach(function(a){
+  if(!a.viva||!a.obj)return;
+  var d2=d2De(a.x,a.z);if(d2<dm){dm=d2;objetivo=a;tipoObj='arbol';}
+ });
+ talas.forEach(function(t){
+  var d2=d2De(t.x,t.z);if(d2<dm){dm=d2;objetivo=t;tipoObj='tocon';}
+ });
+ troncos.forEach(function(t){
+  if(t.arrastrando)return;
+  var d2=d2De(t.x,t.z);if(d2<dm){dm=d2;objetivo=t;tipoObj='tronco';}
+ });
+ largas.forEach(function(l){
+  var d2=d2De(l.x,l.z);if(d2<dm){dm=d2;objetivo=l;tipoObj='larga';}
+ });
+ var ALC=2.7;
+ if(!objetivo||dm>ALC*ALC){
+  if(ramaLCargada)soltarRamaLarga();       // toque sin nada cerca: suelta la rama larga
+  return;
+ }
+ if(tipoObj==='arbol'){
+  if(!hachaEquipada){crMensaje('Necesitás un hacha para talar árboles',false);return;}
+  golpearArbol(objetivo);
+ }else if(tipoObj==='tocon'){
+  if(!hachaEquipada){crMensaje('Necesitás un hacha para cortar el tocón',false);return;}
+  golpearTocon(objetivo);
+ }else if(tipoObj==='tronco'){
+  // las opciones JUNTAR / ROMPER ya están a la vista en el panel del tronco
+ }else{
+  if(ramaLCargada)soltarRamaLarga();else cargarRamaLarga(objetivo);
+ }
+}
+function golpearArbol(a){
+ a.hits++;
+ sfxHachazos++;
+ hachazoSonar();
+ a.shake=0.55;                              // el árbol se sacude con cada hachazo
+ if(a.hits>=TALA_HITS){a.hits=0;iniciarCaida(a);}
+}
+function iniciarCaida(a){
+ talando=true;
+ var dx=a.x-player.pos.x,dz=a.z-player.pos.z;
+ var dir=Math.atan2(dx,dz);                 // cae alejándose del jugador
+ var pivot=new THREE.Group();
+ pivot.position.set(a.x,alturaTerreno(a.x,a.z),a.z);
+ scene.add(pivot);
+ pivot.attach(a.obj);                       // el árbol pasa al pivote sin saltos
+ caida={pivot:pivot,a:a,dir:dir,t:0,dur:1.25};
+ a.obj=null;a.viva=false;
+ crujidoSonar();
+}
+function terminarCaida(){
+ var c=caida;caida=null;talando=false;
+ var a=c.a,dir=c.dir;
+ scene.remove(c.pivot);
+ var fx=Math.sin(dir),fz=Math.cos(dir);     // dirección de caída
+ var px=Math.cos(dir),pz=-Math.sin(dir);    // perpendicular
+ if(protoToco){
+  var toco=spawnEnSuelo(protoToco,escToco,a.x,a.z,Math.random()*6.28);
+  talas.push({x:a.x,z:a.z,obj:toco,hits:0,t0:performance.now(),shake:0,arbol:a});
+ }
+ if(protoTronco){
+  var tx=a.x+fx*2.2,tz=a.z+fz*2.2;
+  troncos.push({x:tx,z:tz,obj:spawnEnSuelo(protoTronco,escTronco,tx,tz,undefined,true),arrastrando:false,yOff:0});
+ }
+ if(protoRamaL){
+  [1,-1].forEach(function(s){
+   var lx=a.x+fx*1.1+px*0.9*s,lz=a.z+fz*1.1+pz*0.9*s;
+   largas.push({x:lx,z:lz,obj:spawnEnSuelo(protoRamaL,escRamaL,lx,lz,undefined,0.92)});
+  });
+ }
+ if(protoRama){
+  [1,-1].forEach(function(s){
+   var rx=a.x+fx*0.4+px*1.2*s+(Math.random()*0.4-0.2);
+   var rz=a.z+fz*0.4+pz*1.2*s+(Math.random()*0.4-0.2);
+   items.push({tipo:'rama',x:rx,z:rz,obj:spawnEnSuelo(protoRama,escRama,rx,rz),tomado:false});
+  });
+ }
+ impactoSonar();
+ sfxCaidas++;
+}
+function golpearTocon(t){
+ t.hits++;
+ sfxHachazos++;
+ hachazoSonar();
+ t.shake=0.4;
+ if(t.hits>=TOCO_HITS)cortarTocon(t);
+}
+function cortarTocon(t){
+ scene.remove(t.obj);
+ var i=talas.indexOf(t);if(i>=0)talas.splice(i,1);
+ inv.rama+=2;
+ invActualizar();
+ romperSonar();
+ sfxRotos++;
+ crMensaje('Tocón cortado: +2 ramas pequeñas 🪵',true);
+}
+function rebrotarArbol(a){
+ var inst=null;
+ if(a.kind===0&&protoArbolPeq){
+  inst=protoArbolPeq.clone();
+  inst.scale.setScalar(a.escB);inst.rotation.set(0,a.ry,0);
+ }else if(a.kind===1&&pinosProto[a.p]){
+  inst=new THREE.Group();
+  inst.add(pinosProto[a.p].clone());
+  inst.scale.setScalar(a.escB);inst.rotation.set(0,a.ry,0);
+ }else if(a.kind===2&&protoArbolBrasil){
+  inst=protoArbolBrasil.clone();
+  inst.scale.setScalar(a.escB);inst.rotation.set(0,a.ry,0);
+ }
+ if(!inst)return;
+ anclarSuelo(inst,a.x,a.z);
+ scene.add(inst);
+ var s0=inst.scale.x;
+ inst.scale.setScalar(s0*0.06);             // brota y crece ante los ojos del jugador
+ a.obj=inst;a.viva=true;a.hits=0;
+ rebrotes.push({obj:inst,t:0,dur:2.5,esc:s0});
+ rebroteSonar();
+}
+function revisarRebrotes(){
+ var ahora=performance.now();
+ for(var i=talas.length-1;i>=0;i--){
+  if(ahora-talas[i].t0<REBROTE_MS)continue;
+  var a=talas[i].arbol;
+  talas.splice(i,1);
+  rebrotarArbol(a);
+ }
+}
+/* tronco: JUNTAR (arrastrar) o ROMPER (+4 ramas pequeñas) */
+function juntarTronco(){
+ if(!troncoCercano||troncoArrastrado)return;
+ troncoArrastrado=troncoCercano;
+ troncoArrastrado.arrastrando=true;
+ troncoArrastrado.yOff=troncoArrastrado.obj.position.y-alturaTerreno(troncoArrastrado.x,troncoArrastrado.z);
+ arrastreTimer=0.8;
+ sfxArrastres++;
+ arrastreSonar();
+ crMensaje('Tronco en remolque — tocá para soltarlo',true);
+}
+function soltarTroncoArrastre(){
+ if(!troncoArrastrado)return;
+ var t=troncoArrastrado;troncoArrastrado=null;
+ t.arrastrando=false;
+ t.x=t.obj.position.x;t.z=t.obj.position.z;
+ arrastreSonar();
+ crMensaje('Tronco soltado',true);
+}
+function romperTronco(){
+ var t=troncoArrastrado||troncoCercano;
+ if(!t)return;
+ if(troncoArrastrado===t)troncoArrastrado=null;
+ scene.remove(t.obj);
+ var i=troncos.indexOf(t);if(i>=0)troncos.splice(i,1);
+ troncoCercano=null;
+ inv.rama+=4;
+ invActualizar();
+ romperSonar();
+ sfxRotos++;
+ crMensaje('Tronco roto: +4 ramas pequeñas 🪵',true);
+}
+/* rama larga: se carga en la mano izquierda y se suelta con un toque */
+function cargarRamaLarga(l){
+ if(ramaLCargada||!protoRamaL)return;
+ scene.remove(l.obj);
+ var i=largas.indexOf(l);if(i>=0)largas.splice(i,1);
+ brazoI.clear();
+ var g=new THREE.Group();
+ var rama=protoRamaL.clone();
+ rama.traverse(function(o){
+  if(o.isMesh&&o.material){o.material.metalness=0;o.material.roughness=0.95;}
+ });
+ var caja=new THREE.Box3().setFromObject(rama);
+ var tam=caja.getSize(new THREE.Vector3());
+ var esc=1.3/Math.max(0.001,Math.max(tam.x,tam.y,tam.z));
+ rama.scale.setScalar(esc);
+ var c=caja.getCenter(new THREE.Vector3());
+ rama.position.set(-c.x*esc,-c.y*esc,-c.z*esc);
+ g.add(rama);
+ g.rotation.set(0.5,0,-0.9);                // en diagonal sobre el antebrazo
+ g.position.set(0,-0.02,-0.04);
+ brazoI.add(g);
+ ramaLCargada=true;ramaLObj=g;
+ recogerSonar(true);
+ crMensaje('Rama larga cargada — tocá para soltarla',true);
+}
+function soltarRamaLarga(){
+ if(!ramaLCargada)return;
+ brazoI.clear();
+ if(guanteI)brazoI.add(guanteI);
+ ramaLCargada=false;ramaLObj=null;
+ var sen=Math.sin(player.yaw),cos=Math.cos(player.yaw);
+ var dx=player.pos.x-sen*1.2,dz=player.pos.z-cos*1.2;
+ if(protoRamaL)largas.push({x:dx,z:dz,obj:spawnEnSuelo(protoRamaL,escRamaL,dx,dz,undefined,0.92)});
+ soltarSonar();
+ crMensaje('Rama larga soltada',true);
+}
+/* actualización por cuadro de todo el mundo talable */
+function actualizarMundo(dt){
+ if(caida){
+  caida.t+=dt;
+  var p=Math.min(1,caida.t/caida.dur);
+  var ang=p*p*(Math.PI/2*0.97);             // acelera como la gravedad
+  var eje=new THREE.Vector3(Math.cos(caida.dir),0,-Math.sin(caida.dir));
+  caida.pivot.setRotationFromAxisAngle(eje,ang);
+  if(p>=1)terminarCaida();
+ }
+ for(var i=rebrotes.length-1;i>=0;i--){
+  var r=rebrotes[i];r.t+=dt;
+  var pr=Math.min(1,r.t/r.dur);
+  r.obj.scale.setScalar(r.esc*(0.06+0.94*pr));
+  if(pr>=1)rebrotes.splice(i,1);
+ }
+ var wobble=performance.now()*0.05;
+ arboles.forEach(function(a){
+  if(a.shake>0&&a.obj){
+   a.obj.rotation.z=Math.sin(wobble)*0.02*a.shake;
+   a.shake-=dt;
+   if(a.shake<=0)a.obj.rotation.z=0;
+  }
+ });
+ talas.forEach(function(t){
+  if(t.shake>0&&t.obj){
+   t.obj.rotation.z=Math.sin(wobble)*0.02*t.shake;
+   t.shake-=dt;
+   if(t.shake<=0)t.obj.rotation.z=0;
+  }
+ });
+ if(troncoArrastrado){
+  var t=troncoArrastrado;
+  var sen=Math.sin(player.yaw),cos=Math.cos(player.yaw);
+  var dx=player.pos.x-sen*1.8,dz=player.pos.z-cos*1.8;
+  t.obj.position.set(dx,alturaTerreno(dx,dz)+t.yOff,dz);
+  arrastreTimer-=dt;
+  if(arrastreTimer<=0){arrastreSonar();sfxArrastres++;arrastreTimer=0.8;}
+ }
+ revisarRebrotes();
+ actualizarPanelTronco();
+}
+function actualizarPanelTronco(){
+ troncoCercano=null;
+ if(!troncoArrastrado&&!talando&&!invAbierta){
+  var dm=2.4*2.4;
+  for(var i=0;i<troncos.length;i++){
+   var t=troncos[i];if(t.arrastrando)continue;
+   var d2=d2De(t.x,t.z);if(d2<dm){dm=d2;troncoCercano=t;}
+  }
+ }
+ elPanelTronco.style.display=troncoCercano?'flex':'none';
+}
+document.getElementById('bJuntar').addEventListener('click',function(e){
+ e.stopPropagation();
+ juntarTronco();
+});
+document.getElementById('bRomper').addEventListener('click',function(e){
+ e.stopPropagation();
+ romperTronco();
+});
 /* estado y animaciones de las manos */
 var bobT=0,factorVel=0,factorAire=0,tiempoManos=0;
 var golpeT=0,DUR_GOLPE=0.42;
@@ -1263,7 +1713,8 @@ function golpe(){
  if(golpeT>0)return;
  if(invAbierta)return;            // con la mochila abierta no se recoge
  golpeT=DUR_GOLPE;
- recogerCercano();                // FASE 2: si hay un ítem al alcance, se recoge
+ if(recogerCercano())return;      // FASE 2: primero los ítems recolectables
+ interactuarMundo();              // FASE 3.2: árboles, tocones, troncos y ramas largas
 }
 function recogerCercano(){
  var ALC=2.3,mejor=-1,dm=ALC*ALC; // el ítem más cercano dentro del alcance
@@ -1271,11 +1722,14 @@ function recogerCercano(){
   var it=items[i];
   if(it.tomado)continue;
   if(it.tipo==='grande'&&piedraGrandeCargada)continue; // no se puede llevar otra
-  if(it.tipo==='grande'&&hachaEquipada){crMensaje('Quitá el hacha de la mano primero',false);continue;}
   var dx=player.pos.x-it.x,dz=player.pos.z-it.z,d2=dx*dx+dz*dz;
+  if(it.tipo==='grande'&&hachaEquipada){
+   if(d2<dm)crMensaje('Quitá el hacha de la mano primero',false);   // solo si está al alcance
+   continue;
+  }
   if(d2<dm){dm=d2;mejor=i;}
  }
- if(mejor<0)return;
+ if(mejor<0)return false;
  var it=items[mejor];
  it.tomado=true;
  scene.remove(it.obj);
@@ -1292,6 +1746,7 @@ function recogerCercano(){
   invActualizar();
  }
  recogerSonar(it.tipo==='rama');     // piedra → clac, rama → golpe de madera
+ return true;
 }
 function cargarPiedraGrande(){
  if(!protoPGrande)return;
@@ -1533,6 +1988,7 @@ function animar(){
  requestAnimationFrame(animar);
  var dt=Math.min(0.05,reloj.getDelta());
  if(G_jugando)mover(dt);
+ actualizarMundo(dt);             // caída de árboles, rebrotes, arrastre y panel del tronco
  hud(dt);
  renderer.render(scene,camera);
 }
@@ -1561,9 +2017,9 @@ camera.position.set(0,EYE,0);
 camera.rotation.y=0;
 animar();
 /* API de depuración para QA automatizado */
-window.F0={player:player,estaBloqueado:function(){return bloqueado;},jugando:function(){return G_jugando;},terreno:alturaTerreno,alturaBase:alturaBase,paso:function(n,dt){for(var i=0;i<n;i++)mover(dt||0.05);},musica:function(){return mCtx?{estado:mCtx.state,on:mMusicaOn}:null;},sfx:function(){return {pasos:sfxPasos,recogidos:sfxRecogidos,crafteos:sfxCrafteos,fallos:sfxFallos,soltados:sfxSoltados};}};
-window.F1={manos:manos,golpeando:function(){return golpeT>0;},factorVel:function(){return factorVel;},factorAire:function(){return factorAire;},golpe:golpe,guantesGlb:function(){return manosGlbListas;}};
-window.F2={arboles:function(){return arboles.length;},listos:function(){return arbolesListos;},pinos:function(){return pinosListos;},variantes:function(){return pinosProto;},escena:scene};
+window.F0={player:player,estaBloqueado:function(){return bloqueado;},jugando:function(){return G_jugando;},terreno:alturaTerreno,alturaBase:alturaBase,paso:function(n,dt){for(var i=0;i<n;i++)mover(dt||0.05);},musica:function(){return mCtx?{estado:mCtx.state,on:mMusicaOn}:null;},sfx:function(){return {pasos:sfxPasos,recogidos:sfxRecogidos,crafteos:sfxCrafteos,fallos:sfxFallos,soltados:sfxSoltados,hachazos:sfxHachazos,caidas:sfxCaidas,rotos:sfxRotos,arrastres:sfxArrastres};}};
+window.F1={manos:manos,golpeando:function(){return golpeT>0;},factorVel:function(){return factorVel;},factorAire:function(){return factorAire;},golpe:golpe,guantesGlb:function(){return manosGlbListas;},tick:function(dt){manosAnimar(dt);}};
+window.F2={arboles:function(){return arboles.length;},listos:function(){return arbolesListos;},pinos:function(){return pinosListos;},variantes:function(){return pinosProto;},escena:scene,arbolesArr:function(){return arboles;},talasArr:function(){return talas;},troncosArr:function(){return troncos;},largasArr:function(){return largas;},caida:function(){return caida?{t:+caida.t.toFixed(2),dur:caida.dur}:null;},arrastre:function(){return !!troncoArrastrado;},ramaL:function(){return ramaLCargada;},panelTronco:function(){return elPanelTronco.style.display;},pasoMundo:function(dt,n){for(var i=0;i<(n||1);i++)actualizarMundo(dt||0.1);},render:function(){renderer.render(scene,camera);return true;}};
 window.F3={items:function(){return items.length;},posItem:function(i){var it=items[i];return it?{x:it.x,z:it.z,tipo:it.tipo,tomado:!!it.tomado}:null;},tomados:function(){var n=0;for(var i=0;i<items.length;i++)if(items[i].tomado)n++;return n;},inv:function(){return inv;},cargada:function(){return piedraGrandeCargada;},hachaEqui:function(){return hachaEquipada;},crafteo:function(){return crafteoSlot.slice();},abierta:function(){return invAbierta;},abrirInv:abrirInv,cerrarInv:cerrarInv,recoger:recogerCercano,
 debugRecoger:function(){var out=[];for(var i=0;i<items.length;i++){var it=items[i],dx=player.pos.x-it.x,dz=player.pos.z-it.z;out.push({i:i,t:it.tipo,x:+it.x.toFixed(1),z:+it.z.toFixed(1),d:+Math.sqrt(dx*dx+dz*dz).toFixed(2),tomado:it.tomado});}out.sort(function(a,b){return a.d-b.d;});return out;},
 debugPiedras:function(){var out=[];F2.escena.traverse(function(o){if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHexString()==='8b8f94'){var w=new THREE.Vector3();o.getWorldPosition(w);o.geometry.computeBoundingBox();var c=o.geometry.boundingBox.getCenter(new THREE.Vector3());out.push({mundo:[+w.x.toFixed(2),+w.z.toFixed(2)],geoCentroLocal:[+c.x.toExponential(1),+c.z.toExponential(1)],padre:[+o.parent.position.x.toFixed(2),+o.parent.position.z.toFixed(2)]});}});return out;}};

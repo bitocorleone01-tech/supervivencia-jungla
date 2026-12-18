@@ -2,9 +2,9 @@
 
 Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido desde cero con **Three.js** (WebGL, sin instalar nada). Se desarrolla **por fases**: cada fase se prueba jugándola antes de añadir la siguiente.
 
-**Estado actual: TERRENO GREEN HELL + MÚSICA + EFECTOS + CRAFTEO — valle selvático, sonido y primer crafteo** ✅ *(Fases 0, 1 y 2 ya validadas)*
+**Estado actual: TERRENO GREEN HELL + MÚSICA + EFECTOS + CRAFTEO + TALAR — supervivencia completa de base** ✅ *(Fases 0, 1 y 2 ya validadas)*
 
-## 🎮 Qué hay ahora (Fase 0 + 1 + 2 + terreno + música + crafteo)
+## 🎮 Qué hay ahora (Fase 0 + 1 + 2 + terreno + música + crafteo + talar)
 
 - Mapa vacío de 400×400 m (plano con textura de hierba generada, cielo y niebla — nada de objetos, a propósito)
 - Personaje en primera persona: cámara a la altura de los ojos (1,7 m)
@@ -51,7 +51,13 @@ Juego de supervivencia 3D en primera persona estilo *Green Hell*, construido des
   - La **piedra grande** también se suelta desde la mochila (fila "en la mano" → **SOLTAR**): vuelve al mundo delante del jugador con su escala original y el guante se restaura
   - Sonidos propios: colocar/retirar del espacio, tres clacs de tallado + golpe de madera + brillo al craftear, zumbido grave de fallo, equipar y soltar
   - En **pantalla vertical** las ventanas pueden quedar encimadas: tocar una la trae al frente (crafteo ⇄ mochila, alternando); el crafteo tiene **✕** para cerrarlo y un botón **⚒** para reabrirlo si quedaron ítems adentro (se oculta si el espacio queda vacío); los avisos del juego salen como **toast** arriba y ya no abren el crafteo solos
-  - Sin mecánicas de talar todavía (base lista para la próxima fase)
+- **FASE 3.2 — TALAR ÁRBOLES** (modelos subidos por el usuario: `models/tronco.glb`, `models/rama_larga.glb`, `models/tocon.glb`):
+  - Con el **hacha equipada**, golpear un árbol (**4 hachazos**, el árbol se sacude con cada golpe) lo tumba: **caída animada** que acelera como la gravedad alejándose del jugador, con **crujido de madera** durante la caída y **golpe final** contra el suelo con hojas; sin hacha avisa "Necesitás un hacha para talar árboles"
+  - Del árbol caído salen **1 tronco + 2 ramas largas + 2 ramas pequeñas** (las pequeñas tiradas alrededor, todas ancladas al relieve) y en la base queda el **tocón** (tronco pequeño restos de árbol, con sus anillos a la vista)
+  - El **tocón**: si no se corta en **45 s**, el árbol **vuelve a crecer** en el mismo lugar (brote animado desde el 6% hasta el tamaño original + sonido de rebrote); si se **corta** (2 hachazos) da **2 ramas pequeñas** para la mochila y ese tocón **ya no rebrota**
+  - El **tronco no se guarda en la mochila**: parado cerca aparece el panel rústico **Juntar / Romper** — **Juntar** lo arrastra por el suelo delante del jugador (con roce de madera; un toque lo suelta donde esté) y **Romper** lo parte en **4 ramas pequeñas** (3 crujidos)
+  - Las **ramas largas tampoco van a la mochila**: se cargan en la **mano izquierda** (quede el hacha libre en la derecha) en diagonal sobre el antebrazo y se sueltan con un toque cuando no hay nada cerca
+  - Los 3 tipos de árbol del mapa son talables: pequeños (10), pinos (23) y gigantes de Brasil (6)
 
 ## 🕹️ Controles
 
@@ -109,6 +115,9 @@ models/arbol_pequeno.glb        ← árbol de prueba (3.088 tris)
 models/grupo_pinos.glb          ← grupo con 5 variantes de pino (texturizado)
 models/arbol_brasil.glb          ← árbol gigante de Brasil (subido por el usuario; 932 tris)
 models/hacha_piedra.glb          ← hacha de piedra (subida por el usuario; 236 tris, textura propia)
+models/tronco.glb                ← tronco que suelta el árbol talado (subido por el usuario; 202 tris)
+models/rama_larga.glb            ← rama larga que suelta el árbol talado (subida por el usuario; 304 tris, textura propia)
+models/tocon.glb                 ← tocón restos del árbol talado (subido por el usuario; 344 tris, textura propia)
 models/piedra_grande.glb        ← piedra grande (se carga en la mano)
 models/piedra_pequena.glb       ← piedra pequeña (va a la mochila)
 models/rama.glb                 ← rama (va a la mochila, texturizada)
